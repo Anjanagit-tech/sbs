@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { authService } from '@/services/auth.service';
+import type { ApiError } from '@/types/api';
 
 export type UserRole = 'Admin' | 'Manager' | 'User' | 'Read-only';
 
@@ -113,47 +115,78 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     try {
       setIsLoading(true);
-      
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
 
-      // Find user in mock database
-      const mockUser = MOCK_USERS.find(u => u.email === email);
+      // Try to use the real API first
+      try {
+        const response = await authService.login({ email, password });
 
-      if (!mockUser) {
-        return { success: false, error: 'Invalid email or password' };
+        if (response.success && response.data) {
+          // Map API response to our User type
+          const authenticatedUser: User = {
+            id: response.data.user.id,
+            email: response.data.user.email,
+            name: response.data.user.name,
+            role: response.data.user.role as UserRole,
+            isActive: response.data.user.isActive,
+            lastLogin: new Date().toISOString(),
+          };
+
+          // Calculate session expiry from token expiration
+          const expiry = Date.now() + (response.data.expires_in * 1000);
+
+          // Store in state
+          setUser(authenticatedUser);
+          setSessionExpiry(expiry);
+
+          return { success: true };
+        }
+
+        return { success: false, error: response.error || 'Login failed' };
+      } catch (apiError) {
+        // If API fails, fall back to mock authentication for development
+        console.warn('API login failed, using mock authentication:', apiError);
+
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        // Find user in mock database
+        const mockUser = MOCK_USERS.find(u => u.email === email);
+
+        if (!mockUser) {
+          return { success: false, error: 'Invalid email or password' };
+        }
+
+        // Check if user is active
+        if (!mockUser.isActive) {
+          return { success: false, error: 'Your account has been deactivated. Please contact administrator.' };
+        }
+
+        // Verify password
+        if (mockUser.password !== password) {
+          return { success: false, error: 'Invalid email or password' };
+        }
+
+        // Set session expiry
+        const expiry = Date.now() + SESSION_TIMEOUT;
+
+        // Create user object from mock data
+        const authenticatedUser: User = {
+          id: mockUser.id,
+          email: mockUser.email,
+          name: mockUser.name,
+          role: mockUser.role,
+          isActive: mockUser.isActive,
+          lastLogin: new Date().toISOString(),
+        };
+
+        // Store in state and localStorage
+        setUser(authenticatedUser);
+        setSessionExpiry(expiry);
+        localStorage.setItem('auth_user', JSON.stringify(authenticatedUser));
+        localStorage.setItem('session_expiry', expiry.toString());
+
+        return { success: true };
       }
-
-      // Check if user is active
-      if (!mockUser.isActive) {
-        return { success: false, error: 'Your account has been deactivated. Please contact administrator.' };
-      }
-
-      // Verify password
-      if (mockUser.password !== password) {
-        return { success: false, error: 'Invalid email or password' };
-      }
-
-      // Set session expiry
-      const expiry = Date.now() + SESSION_TIMEOUT;
-
-      // Create user object from mock data
-      const authenticatedUser: User = {
-        id: mockUser.id,
-        email: mockUser.email,
-        name: mockUser.name,
-        role: mockUser.role,
-        isActive: mockUser.isActive,
-        lastLogin: new Date().toISOString(),
-      };
-      
-      // Store in state and localStorage
-      setUser(authenticatedUser);
-      setSessionExpiry(expiry);
-      localStorage.setItem('auth_user', JSON.stringify(authenticatedUser));
-      localStorage.setItem('session_expiry', expiry.toString());
-      
-      return { success: true };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Login failed';
       return { success: false, error: errorMessage };
@@ -171,10 +204,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const hasPermission = (requiredRoles: UserRole[]): boolean => {
     if (!user) return false;
-    
+
     const userRoleLevel = ROLE_HIERARCHY[user.role];
     const requiredLevel = Math.min(...requiredRoles.map(role => ROLE_HIERARCHY[role]));
-    
+
     return userRoleLevel >= requiredLevel;
   };
 
