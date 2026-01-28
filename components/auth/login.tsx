@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 
 export function Login() {
-    const { login } = useAuth();
+    const { login, forgotPassword } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -17,6 +18,8 @@ export function Login() {
     const [resetEmail, setResetEmail] = useState("");
     const [resetSuccess, setResetSuccess] = useState(false);
 
+    const router = useRouter();
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
@@ -24,7 +27,9 @@ export function Login() {
 
         try {
             const result = await login(email, password);
-            if (!result.success) {
+            if (result.success) {
+                router.push("/");
+            } else {
                 setError(result.error || "Login failed");
             }
         } catch (err) {
@@ -36,20 +41,27 @@ export function Login() {
 
     const handlePasswordReset = async (e: React.FormEvent) => {
         e.preventDefault();
+        setError("");
         setIsLoading(true);
 
-        // Simulate password reset email
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-
-        setResetSuccess(true);
-        setIsLoading(false);
-
-        // Reset form after 3 seconds
-        setTimeout(() => {
-            setShowForgotPassword(false);
-            setResetSuccess(false);
-            setResetEmail("");
-        }, 3000);
+        try {
+            const result = await forgotPassword(resetEmail);
+            if (result.success) {
+                setResetSuccess(true);
+                // Reset form after 3 seconds
+                setTimeout(() => {
+                    setShowForgotPassword(false);
+                    setResetSuccess(false);
+                    setResetEmail("");
+                }, 3000);
+            } else {
+                setError(result.error || "Failed to send reset link");
+            }
+        } catch (err) {
+            setError("An unexpected error occurred");
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     if (showForgotPassword) {
@@ -153,7 +165,7 @@ export function Login() {
                 )}
 
                 {/* Demo Credentials */}
-                <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4 mb-6">
+                {/* <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4 mb-6">
                     <p className="text-xs md:text-sm mb-2 text-gray-900">
                         <strong>Demo Credentials:</strong>
                     </p>
@@ -163,7 +175,7 @@ export function Login() {
                         <p>User: user@sbs.com / User@123</p>
                         <p>Read-only: readonly@sbs.com / ReadOnly@123</p>
                     </div>
-                </div>
+                </div> */}
 
                 {/* Login Form */}
                 <form onSubmit={handleSubmit} className="space-y-6">

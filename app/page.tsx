@@ -1,13 +1,19 @@
 "use client";
 
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/auth-context';
 import { Login } from '@/components/auth/login';
-import { ProtectedRoute } from '@/components/auth/protected-route';
-import { Navbar } from '@/components/layout/navbar';
-import { AdminPortal } from '@/components/admin/admin-portal';
 
-function AppContent() {
+export default function App() {
   const { isAuthenticated, isLoading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      router.push('/dashboard');
+    }
+  }, [isAuthenticated, isLoading, router]);
 
   if (isLoading) {
     return (
@@ -21,16 +27,5 @@ function AppContent() {
     return <Login />;
   }
 
-  return (
-    <>
-      <Navbar />
-      <ProtectedRoute requiredRoles={['Admin', 'Manager']}>
-        <AdminPortal />
-      </ProtectedRoute>
-    </>
-  );
-}
-
-export default function App() {
-  return <AppContent />;
+  return null;
 }

@@ -51,8 +51,7 @@ export function Navbar() {
                 <div className="flex items-center justify-between gap-4">
                     {/* Logo */}
                     <div className="flex items-center">
-                        {/* <img src={logoImage} alt="SBS Logo" className="h-10 md:h-12" /> */}
-                        <div className="h-10 md:h-12 w-10 md:w-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm">SBS</div>
+                        <img src="/logo.png" alt="SBS Logo" className="h-10 md:h-12 w-auto" />
                     </div>
 
                     {/* User Info - Desktop */}

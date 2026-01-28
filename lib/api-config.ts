@@ -1,40 +1,77 @@
-/**
- * API Configuration
- * Central configuration for all API calls to the backend
- */
+// API Configuration
+export const API_CONFIG = {
+    // Change this to your Python API URL
+    BASE_URL: process.env.VITE_API_BASE_URL || 'http://localhost:8000/api',
 
-// Base API URL - Update this with your backend URL
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api';
+    // Request timeout in milliseconds
+    TIMEOUT: 30000,
 
-// API Endpoints
-export const API_ENDPOINTS = {
-    // Auth endpoints
-    AUTH: {
-        LOGIN: '/auth/login',
-        LOGOUT: '/auth/logout',
-        REFRESH: '/auth/refresh',
-        ME: '/auth/me',
-        FORGOT_PASSWORD: '/auth/forgot-password',
-        RESET_PASSWORD: '/auth/reset-password',
+    // API endpoints
+    ENDPOINTS: {
+        // Authentication
+        AUTH: {
+            LOGIN: '/auth/login',
+            LOGOUT: '/auth/logout',
+            REFRESH: '/auth/refresh',
+            ME: '/auth/me',
+            FORGOT_PASSWORD: '/auth/forgot-password',
+        },
+        // User Management
+        USERS: {
+            BASE: '/users',
+            BY_ID: (id: string) => `/users/${id}`,
+            BULK_DELETE: '/users/bulk-delete',
+            EXPORT: '/users/export',
+        },
+        // Client Management
+        CLIENTS: {
+            BASE: '/clients',
+            BY_ID: (id: string) => `/clients/${id}`,
+            BULK_DELETE: '/clients/bulk-delete',
+            EXPORT: '/clients/export',
+        },
+        // Project Management
+        PROJECTS: {
+            BASE: '/projects',
+            BY_ID: (id: string) => `/projects/${id}`,
+            BULK_DELETE: '/projects/bulk-delete',
+            EXPORT: '/projects/export',
+            SMARTSHEET_SYNC: (id: string) => `/projects/${id}/smartsheet-sync`,
+        },
+        // Sub-job Management
+        SUBJOBS: {
+            BASE: '/subjobs',
+            BY_ID: (id: string) => `/subjobs/${id}`,
+            BY_PROJECT: (projectId: string) => `/subjobs/project/${projectId}`,
+            BULK_DELETE: '/subjobs/bulk-delete',
+            EXPORT: '/subjobs/export',
+        },
+        // Role Permissions
+        ROLES: {
+            BASE: '/roles',
+            BY_ID: (id: string) => `/roles/${id}`,
+            PERMISSIONS: (id: string) => `/roles/${id}/permissions`,
+        },
+        // Integration Settings
+        INTEGRATIONS: {
+            BASE: '/integrations',
+            SMARTSHEET: '/integrations/smartsheet',
+            EXCEL: '/integrations/excel',
+            ONEDRIVE: '/integrations/onedrive',
+            TEST_CONNECTION: (type: string) => `/integrations/${type}/test`,
+        },
+        // General Configuration
+        CONFIG: {
+            BASE: '/config',
+            EMAIL: '/config/email',
+            FILE_FORMATS: '/config/file-formats',
+            SYSTEM: '/config/system',
+        },
+        // Audit Trail
+        AUDIT: {
+            BASE: '/audit',
+            BY_USER: (userId: string) => `/audit/user/${userId}`,
+            EXPORT: '/audit/export',
+        },
     },
-    // Add more endpoint groups as needed
-    USERS: {
-        LIST: '/users',
-        CREATE: '/users',
-        UPDATE: (id: string) => `/users/${id}`,
-        DELETE: (id: string) => `/users/${id}`,
-        GET: (id: string) => `/users/${id}`,
-    },
-    // Example: Products, Inventory, etc.
-} as const;
-
-// Request timeout in milliseconds
-export const REQUEST_TIMEOUT = 30000;
-
-// Storage keys
-export const STORAGE_KEYS = {
-    ACCESS_TOKEN: 'access_token',
-    REFRESH_TOKEN: 'refresh_token',
-    USER: 'auth_user',
-    SESSION_EXPIRY: 'session_expiry',
-} as const;
+};

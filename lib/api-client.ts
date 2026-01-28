@@ -1,227 +1,94 @@
-/**
- * API Client
- * Base HTTP client with interceptors for authentication and error handling
- */
+import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
+import { API_CONFIG } from './api-config';
 
-import { API_BASE_URL, REQUEST_TIMEOUT, STORAGE_KEYS } from './api-config';
-import type { ApiResponse, ApiError } from '@/types/api';
+// Create axios instance
+const apiClient: AxiosInstance = axios.create({
+    baseURL: API_CONFIG.BASE_URL,
+    timeout: API_CONFIG.TIMEOUT,
+    headers: {
+        'Content-Type': 'application/json',
+    },
+});
 
-class ApiClient {
-    private baseURL: string;
-    private timeout: number;
-
-    constructor(baseURL: string = API_BASE_URL, timeout: number = REQUEST_TIMEOUT) {
-        this.baseURL = baseURL;
-        this.timeout = timeout;
-    }
-
-    /**
-     * Get authentication token from localStorage
-     */
-    private getAuthToken(): string | null {
-        if (typeof window === 'undefined') return null;
-        return localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
-    }
-
-    /**
-     * Build headers for the request
-     */
-    private buildHeaders(customHeaders?: HeadersInit): Record<string, string> {
-        const headers: Record<string, string> = {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-        };
-
-        // Merge custom headers if provided
-        if (customHeaders) {
-            Object.assign(headers, customHeaders);
+// Request interceptor - Add auth token to requests
+apiClient.interceptors.request.use(
+    (config: InternalAxiosRequestConfig) => {
+        const token = localStorage.getItem('auth_token');
+        if (token && config.headers) {
+            config.headers.Authorization = `Bearer ${token}`;
         }
-
-        const token = this.getAuthToken();
-        if (token) {
-            headers['Authorization'] = `Bearer ${token}`;
-        }
-
-        return headers;
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
     }
+);
 
-    /**
-     * Handle API response
-     */
-    private async handleResponse<T>(response: Response): Promise<ApiResponse<T>> {
-        const contentType = response.headers.get('content-type');
-        const isJson = contentType?.includes('application/json');
+// Response interceptor - Handle token refresh and errors
+apiClient.interceptors.response.use(
+    (response) => {
+        return response;
+    },
+    async (error: AxiosError) => {
+        const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
-        let data: any;
-        if (isJson) {
-            data = await response.json();
-        } else {
-            data = await response.text();
-        }
+        // Handle 401 errors (Unauthorized)
+        if (error.response?.status === 401 && !originalRequest._retry) {
+            originalRequest._retry = true;
 
-        if (!response.ok) {
-            const error: ApiError = {
-                message: data.message || data.error || 'An error occurred',
-                errors: data.errors,
-                status: response.status,
-            };
+            try {
+                // Try to refresh the token
+                const refreshToken = localStorage.getItem('refresh_token');
+                if (refreshToken) {
+                    const response = await axios.post(
+                        `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH.REFRESH}`,
+                        { refresh_token: refreshToken }
+                    );
 
-            // Handle 401 Unauthorized - token expired
-            if (response.status === 401) {
-                // Clear auth data
-                if (typeof window !== 'undefined') {
-                    localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
-                    localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
-                    localStorage.removeItem(STORAGE_KEYS.USER);
-                    localStorage.removeItem(STORAGE_KEYS.SESSION_EXPIRY);
+                    const { access_token, refresh_token: newRefreshToken } = response.data;
+
+                    // Store new tokens
+                    localStorage.setItem('auth_token', access_token);
+                    if (newRefreshToken) {
+                        localStorage.setItem('refresh_token', newRefreshToken);
+                    }
+
+                    // Retry the original request with new token
+                    if (originalRequest.headers) {
+                        originalRequest.headers.Authorization = `Bearer ${access_token}`;
+                    }
+                    return apiClient(originalRequest);
                 }
-                // Optionally redirect to login
-                // window.location.href = '/';
+            } catch (refreshError) {
+                // If refresh fails, clear auth data and redirect to login
+                localStorage.removeItem('auth_token');
+                localStorage.removeItem('refresh_token');
+                localStorage.removeItem('auth_user');
+                localStorage.removeItem('session_expiry');
+                window.location.href = '/';
+                return Promise.reject(refreshError);
             }
-
-            throw error;
         }
 
-        return {
-            success: true,
-            data: data.data || data,
-            message: data.message,
-        };
+        return Promise.reject(error);
     }
+);
 
-    /**
-     * Make a GET request
-     */
-    async get<T = any>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), this.timeout);
+export default apiClient;
 
-        try {
-            const response = await fetch(`${this.baseURL}${endpoint}`, {
-                method: 'GET',
-                headers: this.buildHeaders(options?.headers),
-                signal: controller.signal,
-                ...options,
-            });
-
-            return await this.handleResponse<T>(response);
-        } catch (error) {
-            if (error instanceof Error && error.name === 'AbortError') {
-                throw { message: 'Request timeout', status: 408 } as ApiError;
-            }
-            throw error;
-        } finally {
-            clearTimeout(timeoutId);
+// Helper function to handle API errors
+export const handleApiError = (error: unknown): string => {
+    if (axios.isAxiosError(error)) {
+        // Server responded with error
+        if (error.response) {
+            const message = error.response.data?.message || error.response.data?.detail || error.response.statusText;
+            return message;
+        }
+        // Request was made but no response received
+        if (error.request) {
+            return 'No response from server. Please check your connection.';
         }
     }
-
-    /**
-     * Make a POST request
-     */
-    async post<T = any>(endpoint: string, body?: any, options?: RequestInit): Promise<ApiResponse<T>> {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
-        try {
-            const response = await fetch(`${this.baseURL}${endpoint}`, {
-                method: 'POST',
-                headers: this.buildHeaders(options?.headers),
-                body: JSON.stringify(body),
-                signal: controller.signal,
-                ...options,
-            });
-
-            return await this.handleResponse<T>(response);
-        } catch (error) {
-            if (error instanceof Error && error.name === 'AbortError') {
-                throw { message: 'Request timeout', status: 408 } as ApiError;
-            }
-            throw error;
-        } finally {
-            clearTimeout(timeoutId);
-        }
-    }
-
-    /**
-     * Make a PUT request
-     */
-    async put<T = any>(endpoint: string, body?: any, options?: RequestInit): Promise<ApiResponse<T>> {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
-        try {
-            const response = await fetch(`${this.baseURL}${endpoint}`, {
-                method: 'PUT',
-                headers: this.buildHeaders(options?.headers),
-                body: JSON.stringify(body),
-                signal: controller.signal,
-                ...options,
-            });
-
-            return await this.handleResponse<T>(response);
-        } catch (error) {
-            if (error instanceof Error && error.name === 'AbortError') {
-                throw { message: 'Request timeout', status: 408 } as ApiError;
-            }
-            throw error;
-        } finally {
-            clearTimeout(timeoutId);
-        }
-    }
-
-    /**
-     * Make a DELETE request
-     */
-    async delete<T = any>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
-        try {
-            const response = await fetch(`${this.baseURL}${endpoint}`, {
-                method: 'DELETE',
-                headers: this.buildHeaders(options?.headers),
-                signal: controller.signal,
-                ...options,
-            });
-
-            return await this.handleResponse<T>(response);
-        } catch (error) {
-            if (error instanceof Error && error.name === 'AbortError') {
-                throw { message: 'Request timeout', status: 408 } as ApiError;
-            }
-            throw error;
-        } finally {
-            clearTimeout(timeoutId);
-        }
-    }
-
-    /**
-     * Make a PATCH request
-     */
-    async patch<T = any>(endpoint: string, body?: any, options?: RequestInit): Promise<ApiResponse<T>> {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
-        try {
-            const response = await fetch(`${this.baseURL}${endpoint}`, {
-                method: 'PATCH',
-                headers: this.buildHeaders(options?.headers),
-                body: JSON.stringify(body),
-                signal: controller.signal,
-                ...options,
-            });
-
-            return await this.handleResponse<T>(response);
-        } catch (error) {
-            if (error instanceof Error && error.name === 'AbortError') {
-                throw { message: 'Request timeout', status: 408 } as ApiError;
-            }
-            throw error;
-        } finally {
-            clearTimeout(timeoutId);
-        }
-    }
-}
-
-// Export a singleton instance
-export const apiClient = new ApiClient();
+    // Something else happened
+    return 'An unexpected error occurred. Please try again.';
+};
