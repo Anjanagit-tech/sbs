@@ -1,7 +1,8 @@
 // API Configuration
 export const API_CONFIG = {
-    // Change this to your Python API URL
-    BASE_URL: process.env.VITE_API_BASE_URL || 'http://localhost:8000/api',
+    // Use relative URL to leverage Next.js proxy (bypasses CORS)
+    // The proxy is configured in next.config.ts to forward to the actual API
+    BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || '/api/v1',
 
     // Request timeout in milliseconds
     TIMEOUT: 30000,
@@ -11,6 +12,7 @@ export const API_CONFIG = {
         // Authentication
         AUTH: {
             LOGIN: '/auth/login',
+            SIGNUP: '/auth/signup',
             LOGOUT: '/auth/logout',
             REFRESH: '/auth/refresh',
             ME: '/auth/me',

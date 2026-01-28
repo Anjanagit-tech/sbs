@@ -84,9 +84,17 @@ export const handleApiError = (error: unknown): string => {
             const message = error.response.data?.message || error.response.data?.detail || error.response.statusText;
             return message;
         }
-        // Request was made but no response received
+        // Request was made but no response received (network error or CORS)
         if (error.request) {
-            return 'No response from server. Please check your connection.';
+            // Check if it's a CORS error
+            if (error.message.includes('Network Error') || error.code === 'ERR_NETWORK') {
+                return 'Network error: Unable to reach the server. This might be a CORS issue. Please check browser console for details.';
+            }
+            return 'Could not connect to the server. Please ensure the backend API is running and accessible.';
+        }
+        // Error in setting up the request
+        if (error.message) {
+            return `Request error: ${error.message}`;
         }
     }
     // Something else happened

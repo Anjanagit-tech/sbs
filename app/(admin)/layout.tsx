@@ -3,9 +3,10 @@
 import { ReactNode, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useAuth } from '@/context/auth-context';
-import { ProtectedRoute } from '@/components/auth/protected-route';
-import { Navbar } from '@/components/layout/navbar';
+import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
+import { clearAuth } from '@/lib/store/features/auth/authSlice';
+import { ProtectedRoute } from '@/lib/auth/protected-route';
+import { Navbar } from '@/lib/layout/navbar';
 import {
     Users,
     Building2,
@@ -32,7 +33,8 @@ const menuItems = [
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-    const { user, logout, isAuthenticated, isLoading } = useAuth();
+    const { user, isAuthenticated, isLoading } = useAppSelector((state) => state.auth);
+    const dispatch = useAppDispatch();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const pathname = usePathname();
     const router = useRouter();
@@ -56,7 +58,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     }
 
     return (
-        <ProtectedRoute requiredRoles={['Admin', 'Manager']}>
+        <ProtectedRoute requiredRoles={['ADMIN', 'SUPER_ADMIN']}>
             <div className="flex flex-col h-screen">
                 <Navbar />
                 <div className="flex flex-1 overflow-hidden bg-gradient-to-br from-gray-50 via-blue-50 to-gray-50">

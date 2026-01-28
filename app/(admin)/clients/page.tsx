@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Plus, Search, Edit, Ban, Trash2, Download, ChevronUp, ChevronDown, Eye, MapPin, Phone, Mail, User } from 'lucide-react';
 import { toast } from 'sonner';
-import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
+import { ConfirmationDialog } from '@/lib/ui/confirmation-dialog';
 
 interface Client {
     id: string;

@@ -1,0 +1,68 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { LoginResponse, User } from '@/types/api';
+
+interface AuthState {
+    user: User | null;
+    accessToken: string | null;
+    refreshToken: string | null;
+    isAuthenticated: boolean;
+    isLoading: boolean;
+    error: string | null;
+}
+
+const initialState: AuthState = {
+    user: null,
+    accessToken: null,
+    refreshToken: null,
+    isAuthenticated: false,
+    isLoading: false,
+    error: null,
+};
+
+const authSlice = createSlice({
+    name: 'auth',
+    initialState,
+    reducers: {
+        setLoading: (state, action: PayloadAction<boolean>) => {
+            state.isLoading = action.payload;
+        },
+        setAuth: (state, action: PayloadAction<LoginResponse>) => {
+            const { data } = action.payload;
+
+            // Create user object from login response data
+            state.user = {
+                Email: data.Email,
+                email: data.Email,
+                name: data.Email.split('@')[0],
+                UserType: data.UserType,
+                role: data.UserType,
+                IsActive: data.IsActive,
+            };
+            state.accessToken = data.access_token;
+            state.refreshToken = data.refresh_token;
+            state.isAuthenticated = true;
+            state.isLoading = false;
+            state.error = null;
+        },
+        setError: (state, action: PayloadAction<string | null>) => {
+            state.error = action.payload;
+            state.isLoading = false;
+        },
+        clearAuth: (state) => {
+            state.user = null;
+            state.accessToken = null;
+            state.refreshToken = null;
+            state.isAuthenticated = false;
+            state.isLoading = false;
+            state.error = null;
+        },
+        updateUser: (state, action: PayloadAction<Partial<User>>) => {
+            if (state.user) {
+                state.user = { ...state.user, ...action.payload };
+            }
+        },
+    },
+});
+
+export const { setLoading, setAuth, setError, clearAuth, updateUser } = authSlice.actions;
+export default authSlice.reducer;

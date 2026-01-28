@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Plus, Search, Edit, Ban, CheckCircle, Trash2, Download, ChevronUp, ChevronDown, Eye } from 'lucide-react';
 import { useAuth, UserRole } from '@/context/auth-context';
 import { toast } from 'sonner';
-import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
+import { ConfirmationDialog } from '@/lib/ui/confirmation-dialog';
 
 interface User {
     id: string;

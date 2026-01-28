@@ -1,31 +1,6 @@
 import apiClient, { handleApiError } from '../api-client';
 import { API_CONFIG } from '../api-config';
-import { UserRole } from '@/context/auth-context';
-
-export interface LoginRequest {
-    email: string;
-    password: string;
-}
-
-export interface LoginResponse {
-    access_token: string;
-    refresh_token?: string;
-    token_type: string;
-    user: {
-        id: string;
-        email: string;
-        name: string;
-        role: UserRole;
-        is_active: boolean;
-        last_login?: string;
-    };
-}
-
-export interface RefreshTokenResponse {
-    access_token: string;
-    refresh_token?: string;
-    token_type: string;
-}
+import { LoginRequest, LoginResponse, SignupRequest, RefreshTokenResponse, User } from '@/types/api';
 
 export const authService = {
     /**
@@ -37,6 +12,28 @@ export const authService = {
                 API_CONFIG.ENDPOINTS.AUTH.LOGIN,
                 credentials
             );
+
+            // Store tokens in localStorage
+            if (response.data.success && response.data.data) {
+                localStorage.setItem('auth_token', response.data.data.access_token);
+                localStorage.setItem('refresh_token', response.data.data.refresh_token);
+            }
+
+            return response.data;
+        } catch (error) {
+            throw new Error(handleApiError(error));
+        }
+    },
+
+    /**
+     * Signup a new user
+     */
+    async signup(data: SignupRequest): Promise<string> {
+        try {
+            const response = await apiClient.post<string>(
+                API_CONFIG.ENDPOINTS.AUTH.SIGNUP,
+                data
+            );
             return response.data;
         } catch (error) {
             throw new Error(handleApiError(error));
@@ -46,9 +43,9 @@ export const authService = {
     /**
      * Logout user
      */
-    async logout(): Promise<void> {
+    async logout(refreshToken: string): Promise<void> {
         try {
-            await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.LOGOUT);
+            await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.LOGOUT, { refresh_token: refreshToken });
         } catch (error) {
             // Log error but don't throw - we still want to clear local storage
             console.error('Logout error:', handleApiError(error));
@@ -72,15 +69,20 @@ export const authService = {
 
     /**
      * Get current user info
+     * Note: Backend doesn't provide /auth/me endpoint
+     * User info is included in the login response
      */
-    async getCurrentUser(): Promise<LoginResponse['user']> {
+    async getCurrentUser(): Promise<User | null> {
         try {
-            const response = await apiClient.get<LoginResponse['user']>(
-                API_CONFIG.ENDPOINTS.AUTH.ME
-            );
-            return response.data;
+            // Try to get user from localStorage
+            const userStr = localStorage.getItem('auth_user');
+            if (userStr) {
+                return JSON.parse(userStr);
+            }
+            return null;
         } catch (error) {
-            throw new Error(handleApiError(error));
+            console.error('Error getting current user:', error);
+            return null;
         }
     },
 

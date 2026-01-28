@@ -33,22 +33,49 @@ export interface PaginatedResponse<T> {
 
 // Auth Types
 export interface LoginRequest {
-    email: string;
-    password: string;
+    Email: string;
+    Password: string;
+}
+
+export interface SignupRequest {
+    UserName: string;
+    Email: string;
+    Password: string;
+    UserGroupID: string;
+}
+
+export interface User {
+    id?: string;
+    Email: string;
+    email?: string;
+    name?: string;
+    UserName?: string;
+    UserType: string; // e.g., "SUPER_ADMIN", "ADMIN", "USER"
+    role?: string;
+    IsActive: boolean;
+    last_login?: string;
+}
+
+export interface LoginResponseData {
+    access_token: string;
+    refresh_token: string;
+    token_type: string;
+    Email: string;
+    UserType: string;
+    IsActive: boolean;
 }
 
 export interface LoginResponse {
-    user: {
-        id: string;
-        email: string;
-        name: string;
-        role: string;
-        isActive: boolean;
-    };
+    data: LoginResponseData;
+    message: string;
+    status_code: number;
+    success: boolean;
+}
+
+export interface RefreshTokenResponse {
     access_token: string;
     refresh_token?: string;
     token_type: string;
-    expires_in: number;
 }
 
 export interface ForgotPasswordRequest {
