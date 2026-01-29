@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
 import { clearAuth } from '@/lib/store/features/auth/authSlice';
-import { ProtectedRoute } from '@/lib/auth/protected-route';
+import { ProtectedRoute } from '@/app/(auth)/components/ProtectedRoute';
 import { Navbar } from '@/lib/layout/navbar';
 import {
     Users,

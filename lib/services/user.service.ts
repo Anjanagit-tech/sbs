@@ -4,22 +4,28 @@ import { UserRole } from '@/context/auth-context';
 
 export interface User {
     id: string;
-    name: string;
+    fullName: string;
     email: string;
+    phno: string | null;
     role: UserRole;
-    status: 'Active' | 'Inactive' | 'Pending';
+    status: 'ACTIVE' | 'INACTIVE' | 'PENDING';
     lastLogin: string;
     createdDate: string;
+    // API specific fields
+    userType?: string;
+    roles?: { id: string; name: string }[];
 }
 
 export interface CreateUserRequest {
-    name: string;
+    fullName: string;
     email: string;
+    password?: string;
+    phno?: string | null;
     role: UserRole;
-    status: 'Active' | 'Inactive' | 'Pending';
+    status: 'ACTIVE' | 'INACTIVE' | 'PENDING';
 }
 
-export interface UpdateUserRequest extends Partial<CreateUserRequest> {
+export interface UpdateUserRequest extends Partial<Omit<CreateUserRequest, 'password'>> {
     id: string;
 }
 
@@ -27,14 +33,14 @@ export interface UserListParams {
     page?: number;
     limit?: number;
     search?: string;
-    status?: string;
+    status?: 'ACTIVE' | 'INACTIVE' | 'PENDING';
     role?: string;
     sortBy?: string;
     sortOrder?: 'asc' | 'desc';
 }
 
 export interface UserListResponse {
-    users: User[];
+    data: User[];
     total: number;
     page: number;
     limit: number;
@@ -47,11 +53,28 @@ export const userService = {
      */
     async getUsers(params: UserListParams = {}): Promise<UserListResponse> {
         try {
-            const response = await apiClient.get<UserListResponse>(
+            const response = await apiClient.get<any>(
                 API_CONFIG.ENDPOINTS.USERS.BASE,
                 { params }
             );
-            return response.data;
+
+            // Map API response to frontend User model
+            const mappedUsers = response.data.data.map((user: any) => ({
+                ...user,
+                // Map role from roles array or userType
+                role: user.roles?.[0]?.name || user.userType || 'User',
+                // Ensure lastLogin has a value
+                lastLogin: user.lastLogin || '-',
+                createdDate: user.createdDate || new Date().toISOString()
+            }));
+
+            return {
+                data: mappedUsers,
+                total: response.data.total_record || 0,
+                page: response.data.page || 1,
+                limit: response.data.limit || 10,
+                totalPages: response.data.total_page || 1
+            };
         } catch (error) {
             throw new Error(handleApiError(error));
         }

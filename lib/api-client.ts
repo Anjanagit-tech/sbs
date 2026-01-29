@@ -1,6 +1,8 @@
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { API_CONFIG } from './api-config';
 
+console.log('API_CONFIG.BASE_URL:', API_CONFIG.BASE_URL);
+
 // Create axios instance
 const apiClient: AxiosInstance = axios.create({
     baseURL: API_CONFIG.BASE_URL,
@@ -17,6 +19,7 @@ apiClient.interceptors.request.use(
         if (token && config.headers) {
             config.headers.Authorization = `Bearer ${token}`;
         }
+        console.log(`API Request: ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`, config.params);
         return config;
     },
     (error) => {
