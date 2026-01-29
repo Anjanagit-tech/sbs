@@ -2,10 +2,8 @@
 export const API_CONFIG = {
     // Use relative URL to leverage Next.js proxy (bypasses CORS)
     // The proxy is configured in next.config.ts to forward to the actual API
-    BASE_URL: '/api/v1',
-
-    // Request timeout in milliseconds
-    TIMEOUT: 30000,
+    BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL!,
+    TIMEOUT: parseInt(process.env.NEXT_PUBLIC_API_TIMEOUT || '30000', 10),
 
     // API endpoints
     ENDPOINTS: {

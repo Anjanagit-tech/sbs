@@ -1,8 +1,20 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  /* config options here */
   trailingSlash: false,
-};
 
-export default nextConfig;
+  async rewrites() {
+    if (process.env.NODE_ENV !== 'development') {
+      return []
+    }
+
+    return [
+      {
+        source: '/api/:path*',
+        destination: 'https://sbsdev-api.tricta.com/api/:path*',
+      },
+    ]
+  },
+}
+
+export default nextConfig
