@@ -1,7 +1,8 @@
-"use client";
+'use client';
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { authService } from '@/lib/services/auth.service';
 
 export type UserRole =
   | 'Site Team'
@@ -42,15 +43,15 @@ export interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Role hierarchy for permission checking
-const ROLE_HIERARCHY: Record<UserRole, number> = {
+// Role hierarchy
+const ROLE_HIERARCHY: Partial<Record<UserRole, number>> = {
   'Admin': 4,
   'Manager': 3,
   'User': 2,
   'Read-only': 1,
 };
 
-// Session timeout in milliseconds (30 minutes)
+// Session timeout (30 minutes)
 const SESSION_TIMEOUT = 30 * 60 * 1000;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -59,8 +60,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
-  // Check for existing session on mount
+  // ✅ Load session from localStorage (client-only)
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+
     const storedUser = localStorage.getItem('auth_user');
     const storedToken = localStorage.getItem('auth_token');
     const storedExpiry = localStorage.getItem('session_expiry');
@@ -71,127 +74,128 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(JSON.parse(storedUser));
         setSessionExpiry(expiryTime);
       } else {
-        // Session expired, clear storage
         handleLogout();
       }
     }
     setIsLoading(false);
   }, []);
 
-  // Monitor session expiry
+  // ✅ Monitor session expiry
   useEffect(() => {
-    if (!sessionExpiry) return;
+    if (!sessionExpiry || typeof window === 'undefined') return;
 
-    const checkExpiry = setInterval(() => {
+    const interval = setInterval(() => {
       if (Date.now() >= sessionExpiry) {
         alert('Your session has expired. Please login again.');
         handleLogout();
       }
     }, 10000);
 
-    return () => clearInterval(checkExpiry);
+    return () => clearInterval(interval);
   }, [sessionExpiry]);
 
+  // Login
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     try {
       setIsLoading(true);
-      const { authService } = await import('@/lib/services/auth.service');
       const response = await authService.login({ Email: email, Password: password });
 
-      // Store tokens
-      if (typeof response === 'string') {
-        localStorage.setItem('auth_token', response);
-        // Note: User info will be fetched separately if needed
-        // For now, we might not have user info if only a token is returned
-        setIsLoading(false);
-        return { success: true };
-      }
-
-      localStorage.setItem('auth_token', response.data.access_token);
-      if (response.data.refresh_token) {
-        localStorage.setItem('refresh_token', response.data.refresh_token);
-      }
-
-      // Set session expiry
-      const expiry = Date.now() + SESSION_TIMEOUT;
-
-      // Create user object from API response
+      // Map API response to User
       const userData: User = {
-        id: response.data.Email, // Using Email as ID since API doesn't return ID
+        id: response.data.Email,
+        fullName: response.data.Email.split('@')[0],
         email: response.data.Email,
-        name: response.data.Email.split('@')[0],
+        phno: null,
         role: response.data.UserType as UserRole,
-        isActive: response.data.IsActive,
+        status: response.data.IsActive ? 'ACTIVE' : 'INACTIVE',
       };
 
-      // Store in state and localStorage
+      const expiry = Date.now() + SESSION_TIMEOUT;
+
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('auth_token', response.data.access_token);
+        if (response.data.refresh_token) {
+          localStorage.setItem('refresh_token', response.data.refresh_token);
+        }
+        localStorage.setItem('auth_user', JSON.stringify(userData));
+        localStorage.setItem('session_expiry', expiry.toString());
+      }
+
       setUser(userData);
       setSessionExpiry(expiry);
-      localStorage.setItem('auth_user', JSON.stringify(userData));
-      localStorage.setItem('session_expiry', expiry.toString());
 
       return { success: true };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Login failed';
-      return { success: false, error: errorMessage };
+      const message = error instanceof Error ? error.message : 'Login failed';
+      return { success: false, error: message };
     } finally {
       setIsLoading(false);
     }
   };
 
-  const signup = async (data: any): Promise<{ success: boolean; error?: string }> => {
+  // Signup
+  const signup = async (data: any) => {
+    setIsLoading(true);
     try {
-      setIsLoading(true);
-      const { authService } = await import('@/lib/services/auth.service');
       await authService.signup(data);
       return { success: true };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Signup failed';
-      return { success: false, error: errorMessage };
+      const message = error instanceof Error ? error.message : 'Signup failed';
+      return { success: false, error: message };
     } finally {
       setIsLoading(false);
     }
   };
 
-  const forgotPassword = async (email: string): Promise<{ success: boolean; error?: string }> => {
+  // Forgot password
+  const forgotPassword = async (email: string) => {
+    setIsLoading(true);
     try {
-      setIsLoading(true);
-      const { authService } = await import('@/lib/services/auth.service');
       await authService.forgotPassword(email);
       return { success: true };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to process request';
-      return { success: false, error: errorMessage };
+      const message = error instanceof Error ? error.message : 'Request failed';
+      return { success: false, error: message };
     } finally {
       setIsLoading(false);
     }
   };
 
+  // Logout
   const handleLogout = async () => {
-    const refreshToken = localStorage.getItem('refresh_token');
-    if (refreshToken) {
-      try {
-        const { authService } = await import('@/lib/services/auth.service');
-        await authService.logout(refreshToken);
-      } catch (error) {
-        console.error('Logout API failed:', error);
+    if (typeof window !== 'undefined') {
+      const refreshToken = localStorage.getItem('refresh_token');
+      if (refreshToken) {
+        try {
+          await authService.logout(refreshToken);
+        } catch (err) {
+          console.error('Logout API failed:', err);
+        }
       }
-    }
 
-    setUser(null);
-    setSessionExpiry(null);
-    localStorage.removeItem('auth_user');
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('session_expiry');
-    router.replace('/');
+      setUser(null);
+      setSessionExpiry(null);
+      localStorage.removeItem('auth_user');
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem('session_expiry');
+      router.replace('/');
+    }
   };
 
+  // Permission check
   const hasPermission = (requiredRoles: UserRole[]): boolean => {
     if (!user) return false;
-    const userRoleLevel = ROLE_HIERARCHY[user.role];
-    const requiredLevel = Math.min(...requiredRoles.map(role => ROLE_HIERARCHY[role]));
-    return userRoleLevel >= requiredLevel;
+
+    // Default level if role not in hierarchy
+    const userLevel = ROLE_HIERARCHY[user.role] ?? 0;
+
+    // Map required roles to numbers, default to 0
+    const requiredLevels = requiredRoles.map(role => ROLE_HIERARCHY[role] ?? 0);
+
+    const requiredLevel = Math.min(...requiredLevels);
+
+    return userLevel >= requiredLevel;
   };
 
   return (
@@ -213,10 +217,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useAuth() {
+// Hook
+export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
   return context;
-}
+};
