@@ -3,15 +3,29 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 
-export type UserRole = 'Admin' | 'Manager' | 'User' | 'Read-only';
+export type UserRole =
+  | 'Site Team'
+  | 'Project Manager'
+  | 'Subcontractor'
+  | 'Fabrication'
+  | 'QS'
+  | 'Delivery Driver'
+  | 'Designer'
+  | 'Management'
+  | 'Admin'
+  | 'Manager'
+  | 'User'
+  | 'Read-only';
 
 export interface User {
   id: string;
+  fullName: string;
   email: string;
-  name: string;
+  phno: string | null;
   role: UserRole;
-  isActive: boolean;
+  status: 'ACTIVE' | 'INACTIVE' | 'PENDING';
   lastLogin?: string;
+  createdDate?: string;
 }
 
 export interface AuthContextType {
@@ -170,7 +184,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('refresh_token');
     localStorage.removeItem('session_expiry');
-    router.push('/');
+    router.replace('/');
   };
 
   const hasPermission = (requiredRoles: UserRole[]): boolean => {

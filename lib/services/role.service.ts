@@ -2,6 +2,11 @@ import apiClient, { handleApiError } from '../api-client';
 import { API_CONFIG } from '../api-config';
 import { UserRole } from '@/context/auth-context';
 
+export interface Role {
+    id: string;
+    name: string;
+}
+
 export interface RolePermissions {
     role: UserRole;
     permissions: {
@@ -45,6 +50,21 @@ export interface UpdateRolePermissionsRequest {
 }
 
 export const roleService = {
+    /**
+     * Get all roles
+     */
+    async getRoles(): Promise<Role[]> {
+        try {
+            const response = await apiClient.get<any>(
+                API_CONFIG.ENDPOINTS.ROLES.BASE
+            );
+            // Handle both array directly or wrapped in data
+            return Array.isArray(response.data) ? response.data : response.data.data;
+        } catch (error) {
+            throw new Error(handleApiError(error));
+        }
+    },
+
     /**
      * Get all role permissions
      */

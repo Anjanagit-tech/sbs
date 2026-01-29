@@ -2,7 +2,7 @@
 export const API_CONFIG = {
     // Use relative URL to leverage Next.js proxy (bypasses CORS)
     // The proxy is configured in next.config.ts to forward to the actual API
-    BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || '/api/v1',
+    BASE_URL: '/api/v1',
 
     // Request timeout in milliseconds
     TIMEOUT: 30000,
@@ -34,7 +34,7 @@ export const API_CONFIG = {
         },
         // Project Management
         PROJECTS: {
-            BASE: '/projects',
+            BASE: '/projects/',
             BY_ID: (id: string) => `/projects/${id}`,
             BULK_DELETE: '/projects/bulk-delete',
             EXPORT: '/projects/export',
@@ -50,9 +50,9 @@ export const API_CONFIG = {
         },
         // Role Permissions
         ROLES: {
-            BASE: '/roles',
-            BY_ID: (id: string) => `/roles/${id}`,
-            PERMISSIONS: (id: string) => `/roles/${id}/permissions`,
+            BASE: '/common/roles',
+            BY_ID: (id: string) => `/rbac/roles/${id}`,
+            PERMISSIONS: (id: string) => `/rbac/roles/${id}/permissions`,
         },
         // Integration Settings
         INTEGRATIONS: {
