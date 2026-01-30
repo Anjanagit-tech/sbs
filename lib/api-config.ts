@@ -15,6 +15,8 @@ export const API_CONFIG = {
             REFRESH: '/auth/refresh',
             ME: '/auth/me',
             FORGOT_PASSWORD: '/auth/forgot-password',
+            RESET_PASSWORD: '/auth/reset-password',
+            RESEND_OTP: '/auth/resend-otp',
         },
         // User Management
         USERS: {

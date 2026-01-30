@@ -214,7 +214,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                             onClick={handleSave}
                             className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 font-semibold"
                         >
-                            Create User
+                            Save
                         </button>
                         <button
                             onClick={onClose}

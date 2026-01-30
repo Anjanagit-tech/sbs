@@ -8,6 +8,7 @@ interface AuthState {
     isAuthenticated: boolean;
     isLoading: boolean;
     error: string | null;
+    permissions: any | null;
 }
 
 const initialState: AuthState = {
@@ -17,6 +18,7 @@ const initialState: AuthState = {
     isAuthenticated: false,
     isLoading: false,
     error: null,
+    permissions: null,
 };
 
 const authSlice = createSlice({
@@ -31,18 +33,21 @@ const authSlice = createSlice({
 
             // Create user object from login response data
             state.user = {
-                Email: data.Email,
+                id: data.Email,
                 email: data.Email,
-                name: data.Email.split('@')[0],
-                UserType: data.UserType,
+                fullName: data.Email.split('@')[0],
+                userType: data.UserType,
                 role: data.UserType,
-                IsActive: data.IsActive,
+                isActive: data.IsActive,
             };
             state.accessToken = data.access_token;
             state.refreshToken = data.refresh_token;
             state.isAuthenticated = true;
             state.isLoading = false;
             state.error = null;
+        },
+        setPermissions: (state, action: PayloadAction<any>) => {
+            state.permissions = action.payload;
         },
         setError: (state, action: PayloadAction<string | null>) => {
             state.error = action.payload;
@@ -55,6 +60,7 @@ const authSlice = createSlice({
             state.isAuthenticated = false;
             state.isLoading = false;
             state.error = null;
+            state.permissions = null;
         },
         updateUser: (state, action: PayloadAction<Partial<User>>) => {
             if (state.user) {
@@ -64,5 +70,5 @@ const authSlice = createSlice({
     },
 });
 
-export const { setLoading, setAuth, setError, clearAuth, updateUser } = authSlice.actions;
+export const { setLoading, setAuth, setError, clearAuth, updateUser, setPermissions } = authSlice.actions;
 export default authSlice.reducer;

@@ -35,6 +35,7 @@ export interface PaginatedResponse<T> {
 export interface LoginRequest {
     Email: string;
     Password: string;
+    DeviceType: string;
 }
 
 export interface SignupRequest {
@@ -46,14 +47,13 @@ export interface SignupRequest {
 
 export interface User {
     id?: string;
-    Email: string;
-    email?: string;
-    name?: string;
-    UserName?: string;
-    UserType: string; // e.g., "SUPER_ADMIN", "ADMIN", "USER"
+    fullName?: string;
+    email: string;
+    phno?: string;
+    userType: string; // e.g., "SUPER_ADMIN", "ADMIN", "USER"
     role?: string;
-    IsActive: boolean;
-    last_login?: string;
+    isActive: boolean;
+    lastLoginAt?: string;
 }
 
 export interface LoginResponseData {
@@ -83,10 +83,9 @@ export interface ForgotPasswordRequest {
 }
 
 export interface ResetPasswordRequest {
-    email: string;
-    token: string;
-    password: string;
-    password_confirmation: string;
+    Email: string;
+    OTP: string;
+    NewPassword: string;
 }
 
 // Error Response

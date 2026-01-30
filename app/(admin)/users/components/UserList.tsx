@@ -168,7 +168,7 @@ export default function UserList() {
                 user.email,
                 user.role,
                 user.status,
-                user.lastLogin,
+                user.lastLoginAt,
                 user.createdDate
             ])
         ].map(row => row.join(',')).join('\n');

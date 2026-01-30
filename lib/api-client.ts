@@ -48,7 +48,13 @@ apiClient.interceptors.response.use(
                         { refresh_token: refreshToken }
                     );
 
-                    const { access_token, refresh_token: newRefreshToken } = response.data;
+                    // Handle potentially wrapped response
+                    const responseData = response.data.data || response.data;
+                    const { access_token, refresh_token: newRefreshToken } = responseData;
+
+                    if (!access_token) {
+                        throw new Error('Access token not found in refresh response');
+                    }
 
                     // Store new tokens
                     localStorage.setItem('auth_token', access_token);

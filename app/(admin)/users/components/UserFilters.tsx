@@ -1,6 +1,8 @@
 "use client";
 
+import { useState, useEffect } from 'react';
 import { Search, Download } from 'lucide-react';
+import { roleService, Role } from '@/lib/services/role.service';
 
 interface UserFiltersProps {
     searchTerm: string;
@@ -21,6 +23,19 @@ export default function UserFilters({
     onStatusChange,
     onExportAll
 }: UserFiltersProps) {
+    const [roles, setRoles] = useState<Role[]>([]);
+
+    useEffect(() => {
+        const fetchRoles = async () => {
+            try {
+                const fetchedRoles = await roleService.getRoles();
+                setRoles(fetchedRoles);
+            } catch (error) {
+                console.error('Failed to fetch roles for filter:', error);
+            }
+        };
+        fetchRoles();
+    }, []);
     return (
         <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-lg">
             <div className="flex flex-col lg:flex-row gap-4">
@@ -40,18 +55,11 @@ export default function UserFilters({
                     className="px-6 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all font-medium"
                 >
                     <option value="all">All Roles</option>
-                    <option value="Site Team">Site Team</option>
-                    <option value="Project Manager">Project Manager</option>
-                    <option value="Subcontractor">Subcontractor</option>
-                    <option value="Fabrication">Fabrication</option>
-                    <option value="QS">QS</option>
-                    <option value="Delivery Driver">Delivery Driver</option>
-                    <option value="Designer">Designer</option>
-                    <option value="Management">Management</option>
-                    <option value="Admin">Admin</option>
-                    <option value="Manager">Manager</option>
-                    <option value="User">User</option>
-                    <option value="Read-only">Read-only</option>
+                    {roles.map((role) => (
+                        <option key={role.id} value={role.name}>
+                            {role.name}
+                        </option>
+                    ))}
                 </select>
                 <select
                     value={filterStatus}

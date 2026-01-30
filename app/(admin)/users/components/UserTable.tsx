@@ -2,6 +2,7 @@
 
 import { Edit, Ban, CheckCircle, Trash2, ChevronUp, ChevronDown, Eye } from 'lucide-react';
 import { UserRole } from '@/context/auth-context';
+import { getRoleLabel } from '@/lib/utils/role-mapper';
 
 export interface User {
     id: string;
@@ -10,11 +11,11 @@ export interface User {
     phno: string | null;
     role: UserRole;
     status: 'ACTIVE' | 'INACTIVE' | 'PENDING';
-    lastLogin: string;
+    lastLoginAt: string;
     createdDate: string;
 }
 
-export type SortField = 'fullName' | 'email' | 'role' | 'status' | 'lastLogin' | 'createdDate';
+export type SortField = 'fullName' | 'email' | 'role' | 'status' | 'lastLoginAt' | 'createdDate';
 export type SortOrder = 'asc' | 'desc';
 
 interface UserTableProps {
@@ -46,20 +47,20 @@ export const getStatusBadge = (status: string) => {
 
 export const getRoleBadge = (role: string) => {
     const roleKey = role || 'User';
+    const label = getRoleLabel(roleKey);
     const colors: Record<string, string> = {
         'Admin': 'bg-purple-100 text-purple-800 border-purple-300',
         'Manager': 'bg-blue-100 text-blue-800 border-blue-300',
         'User': 'bg-green-100 text-green-800 border-green-300',
         'Read-only': 'bg-gray-100 text-gray-800 border-gray-300',
-        // Add mappings for other roles if needed
         'Site Team': 'bg-indigo-100 text-indigo-800 border-indigo-300',
         'Project Manager': 'bg-blue-100 text-blue-800 border-blue-300',
     };
 
-    // Default to gray if role not found
-    const style = colors[roleKey] || 'bg-gray-100 text-gray-800 border-gray-300';
+    // Default to gray if role label not found for styling
+    const style = colors[label] || colors[roleKey] || 'bg-gray-100 text-gray-800 border-gray-300';
 
-    return <span className={`px-3 py-1 rounded-full text-xs border ${style}`}>{roleKey}</span>;
+    return <span className={`px-3 py-1 rounded-full text-xs border ${style}`}>{label}</span>;
 };
 
 export default function UserTable({
@@ -120,9 +121,9 @@ export default function UserTable({
                             </th>
                             <th
                                 className="px-6 py-4 text-left text-sm font-bold text-gray-700 cursor-pointer hover:bg-gray-200 transition-colors"
-                                onClick={() => onSort('lastLogin')}
+                                onClick={() => onSort('lastLoginAt')}
                             >
-                                Last Login <SortIcon field="lastLogin" />
+                                Last Login <SortIcon field="lastLoginAt" />
                             </th>
                             <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">Actions</th>
                         </tr>
@@ -142,7 +143,7 @@ export default function UserTable({
                                 <td className="px-6 py-4 text-sm text-gray-600">{user.email}</td>
                                 <td className="px-6 py-4 text-sm">{getRoleBadge(user.role)}</td>
                                 <td className="px-6 py-4 text-sm">{getStatusBadge(user.status)}</td>
-                                <td className="px-6 py-4 text-sm text-gray-600">{user.lastLogin}</td>
+                                <td className="px-6 py-4 text-sm text-gray-600">{user.lastLoginAt}</td>
                                 <td className="px-6 py-4 text-sm">
                                     <div className="flex items-center gap-2">
                                         <button
@@ -169,13 +170,13 @@ export default function UserTable({
                                         >
                                             {user.status === 'ACTIVE' ? <Ban className="w-5 h-5" /> : <CheckCircle className="w-5 h-5" />}
                                         </button>
-                                        <button
+                                        {/* <button
                                             onClick={() => onDelete(user.id)}
                                             className="p-2 text-red-600 hover:bg-red-100 rounded-lg transition-colors"
                                             title="Delete User"
                                         >
                                             <Trash2 className="w-5 h-5" />
-                                        </button>
+                                        </button> */}
                                     </div>
                                 </td>
                             </tr>

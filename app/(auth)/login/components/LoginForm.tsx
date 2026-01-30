@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { useAuth } from "@/context/auth-context";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
-import { setAuth, setLoading, setError } from "@/lib/store/features/auth/authSlice";
-import { authService } from "@/lib/services/auth.service";
+import { setLoading, setError } from "@/lib/store/features/auth/authSlice";
 
 export function LoginForm() {
+    const { login } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -47,14 +48,13 @@ export function LoginForm() {
         dispatch(setLoading(true));
 
         try {
-            const result = await authService.login({ Email: email, Password: password });
+            const result = await login(email, password);
 
             // Check if login was successful
             if (result.success) {
-                dispatch(setAuth(result));
                 router.push("/");
             } else {
-                dispatch(setError(result.message || "Login failed"));
+                dispatch(setError(result.error || "Login failed"));
             }
         } catch (err) {
             dispatch(setError(err instanceof Error ? err.message : "Login failed"));
@@ -86,8 +86,8 @@ export function LoginForm() {
                         }}
                         placeholder="Enter your email"
                         className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors ${fieldErrors.email
-                                ? 'border-red-300 focus:border-red-500'
-                                : 'border-gray-300 focus:border-blue-500'
+                            ? 'border-red-300 focus:border-red-500'
+                            : 'border-gray-300 focus:border-blue-500'
                             }`}
                     />
                 </div>
@@ -111,8 +111,8 @@ export function LoginForm() {
                         }}
                         placeholder="Enter your password"
                         className={`w-full pl-10 pr-12 py-3 border-2 rounded-lg focus:outline-none transition-colors ${fieldErrors.password
-                                ? 'border-red-300 focus:border-red-500'
-                                : 'border-gray-300 focus:border-blue-500'
+                            ? 'border-red-300 focus:border-red-500'
+                            : 'border-gray-300 focus:border-blue-500'
                             }`}
                     />
                     <button

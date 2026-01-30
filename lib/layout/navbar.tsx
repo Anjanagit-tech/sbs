@@ -6,12 +6,11 @@ import { authService } from '@/lib/services/auth.service';
 import { LogOut, User, Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-// import logoImage from 'figma:asset/d5eb8a4d87325de49bbcf34f8c649e11adf67abf.png'; // Placeholder
+import { useAuth } from '@/context/auth-context';
 
 export function Navbar() {
-    const { user, refreshToken } = useAppSelector((state) => state.auth);
-    const dispatch = useAppDispatch();
-    const router = useRouter();
+    const { user } = useAppSelector((state) => state.auth);
+    const { logout } = useAuth();
     const [sessionExpiry, setSessionExpiry] = useState<number | null>(null);
     const [timeRemaining, setTimeRemaining] = useState<string>('');
 
@@ -23,16 +22,7 @@ export function Navbar() {
     }, []);
 
     const handleLogout = async () => {
-        try {
-            if (refreshToken) {
-                await authService.logout(refreshToken);
-            }
-        } catch (error) {
-            console.error('Logout error:', error);
-        } finally {
-            dispatch(clearAuth());
-            router.push('/login');
-        }
+        await logout();
     };
 
     useEffect(() => {
@@ -92,7 +82,7 @@ export function Navbar() {
 
                         {/* User Details */}
                         <div className="text-right">
-                            <p className="text-sm font-medium text-gray-900">{user?.name}</p>
+                            <p className="text-sm font-medium text-gray-900">{user?.fullName}</p>
                             <p className="text-xs text-gray-500">{user?.email}</p>
                         </div>
 
@@ -133,7 +123,7 @@ export function Navbar() {
             <div className="md:hidden border-t border-gray-100 bg-gray-50 px-4 py-3">
                 <div className="flex items-center justify-between">
                     <div>
-                        <p className="text-sm font-medium text-gray-900">{user?.name}</p>
+                        <p className="text-sm font-medium text-gray-900">{user?.fullName}</p>
                         <p className="text-xs text-gray-500">{user?.email}</p>
                     </div>
                     <div className="flex items-center gap-2 bg-blue-50 px-2 py-1 rounded border border-blue-200">

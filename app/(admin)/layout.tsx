@@ -39,11 +39,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     const pathname = usePathname();
     const router = useRouter();
 
+    // Handle authentication redirect in useEffect to avoid setState during render
     useEffect(() => {
         if (!isLoading && !isAuthenticated) {
-            router.push('/');
+            router.replace('/login');
         }
-    }, [isAuthenticated, isLoading, router]);
+    }, [isLoading, isAuthenticated, router]);
 
     if (isLoading) {
         return (
@@ -58,9 +59,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     }
 
     return (
-        <ProtectedRoute requiredRoles={['ADMIN', 'SUPER_ADMIN']}>
-            <div className="flex flex-col h-screen">
-                <Navbar />
+        <div className="flex flex-col h-screen">
+            <Navbar />
+            <ProtectedRoute requiredRoles={['Admin', 'Super Admin', 'Site Team', 'ADMIN', 'SUPER_ADMIN']} permission="users.view">
                 <div className="flex flex-1 overflow-hidden bg-gradient-to-br from-gray-50 via-blue-50 to-gray-50">
                     {/* Mobile Sidebar Overlay */}
                     {sidebarOpen && (
@@ -147,7 +148,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
                             <div className="flex items-center gap-4">
                                 <div className="hidden md:block text-sm text-gray-600 bg-blue-50 px-4 py-2 rounded-lg border border-blue-200">
-                                    Logged in as: <span className="font-semibold text-blue-700">{user?.name}</span>
+                                    Logged in as: <span className="font-semibold text-blue-700">{user?.fullName}</span>
                                 </div>
                             </div>
                         </div>
@@ -158,7 +159,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                         </main>
                     </div>
                 </div>
-            </div>
-        </ProtectedRoute>
+            </ProtectedRoute>
+        </div>
     );
 }

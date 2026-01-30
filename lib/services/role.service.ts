@@ -60,9 +60,39 @@ export const roleService = {
             );
             // Handle both array directly or wrapped in data
             return Array.isArray(response.data) ? response.data : response.data.data;
-        } catch (error) {
-            throw new Error(handleApiError(error));
+        } catch (error: any) {
+            // If endpoint doesn't exist (404), return hardcoded roles
+            if (error?.response?.status === 404) {
+                if (process.env.NODE_ENV === 'development') {
+                    console.warn('Roles endpoint not found. Using hardcoded role list.');
+                }
+                return this.getHardcodedRoles();
+            }
+
+            // Log other errors
+            console.error('Error fetching roles:', error);
+            throw error;
         }
+    },
+
+    /**
+     * Get hardcoded roles when API is not available
+     */
+    getHardcodedRoles(): Role[] {
+        return [
+            { id: '1', name: 'Admin' },
+            { id: '2', name: 'Management' },
+            { id: '3', name: 'Manager' },
+            { id: '4', name: 'Project Manager' },
+            { id: '5', name: 'Site Team' },
+            { id: '6', name: 'Subcontractor' },
+            { id: '7', name: 'Fabrication' },
+            { id: '8', name: 'QS' },
+            { id: '9', name: 'Delivery Driver' },
+            { id: '10', name: 'Designer' },
+            { id: '11', name: 'User' },
+            { id: '12', name: 'Read-only' },
+        ];
     },
 
     /**
@@ -74,8 +104,19 @@ export const roleService = {
                 API_CONFIG.ENDPOINTS.ROLES.BASE
             );
             return response.data;
-        } catch (error) {
-            throw new Error(handleApiError(error));
+        } catch (error: any) {
+            // If endpoint doesn't exist (404), return default permissions for all roles
+            if (error?.response?.status === 404) {
+                if (process.env.NODE_ENV === 'development') {
+                    console.warn('Role permissions endpoint not found. Using default permissions.');
+                }
+                const roles = this.getHardcodedRoles();
+                return roles.map(role => this.getDefaultPermissions(role.name as UserRole));
+            }
+
+            // Log other errors
+            console.error('Error fetching all role permissions:', error);
+            throw error;
         }
     },
 
@@ -88,9 +129,66 @@ export const roleService = {
                 API_CONFIG.ENDPOINTS.ROLES.PERMISSIONS(role)
             );
             return response.data;
-        } catch (error) {
-            throw new Error(handleApiError(error));
+        } catch (error: any) {
+            // If endpoint doesn't exist (404), return default permissions based on role
+            if (error?.response?.status === 404) {
+                // Only log in development mode to reduce console noise
+                if (process.env.NODE_ENV === 'development') {
+                    console.warn(`RBAC endpoint not found. Using default permissions for role: ${role}`);
+                }
+                return this.getDefaultPermissions(role);
+            }
+
+            // Log other errors
+            console.error('Error fetching role permissions:', error);
+            throw error;
         }
+    },
+
+    /**
+     * Get default permissions when RBAC API is not available
+     */
+    getDefaultPermissions(role: UserRole): RolePermissions {
+        const isAdmin = role === 'Admin' || role === 'Management';
+        const isManager = role === 'Manager' || role === 'Project Manager';
+        const isReadOnly = role === 'Read-only';
+
+        return {
+            role,
+            permissions: {
+                users: {
+                    view: !isReadOnly,
+                    create: isAdmin,
+                    edit: isAdmin || isManager,
+                    delete: isAdmin,
+                },
+                clients: {
+                    view: !isReadOnly,
+                    create: isAdmin || isManager,
+                    edit: isAdmin || isManager,
+                    delete: isAdmin,
+                },
+                projects: {
+                    view: !isReadOnly,
+                    create: isAdmin || isManager,
+                    edit: isAdmin || isManager,
+                    delete: isAdmin,
+                },
+                subjobs: {
+                    view: !isReadOnly,
+                    create: isAdmin || isManager,
+                    edit: !isReadOnly,
+                    delete: isAdmin || isManager,
+                },
+                settings: {
+                    view: isAdmin || isManager,
+                    edit: isAdmin,
+                },
+                audit: {
+                    view: isAdmin || isManager,
+                },
+            },
+        };
     },
 
     /**
@@ -104,7 +202,8 @@ export const roleService = {
             );
             return response.data;
         } catch (error) {
-            throw new Error(handleApiError(error));
+            console.error('Error updating role permissions:', error);
+            throw error;
         }
     },
 };

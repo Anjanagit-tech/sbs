@@ -6,12 +6,12 @@ import { authService } from "@/lib/services/auth.service";
 
 interface ForgotPasswordFormProps {
     onBack: () => void;
+    onSuccess: (email: string) => void;
 }
 
-export function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
+export function ForgotPasswordForm({ onBack, onSuccess }: ForgotPasswordFormProps) {
     const [email, setEmail] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const [success, setSuccess] = useState(false);
     const [error, setError] = useState("");
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -21,31 +21,13 @@ export function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
 
         try {
             await authService.forgotPassword(email);
-            setSuccess(true);
+            onSuccess(email);
         } catch (err) {
             setError(err instanceof Error ? err.message : "Failed to send reset link");
         } finally {
             setIsLoading(false);
         }
     };
-
-    if (success) {
-        return (
-            <div className="text-center">
-                <div className="bg-green-50 border-2 border-green-500 rounded-lg p-4 mb-6">
-                    <p className="text-green-700">
-                        Password reset link has been sent to your email!
-                    </p>
-                </div>
-                <button
-                    onClick={onBack}
-                    className="text-blue-600 hover:text-blue-700 font-medium"
-                >
-                    Back to Login
-                </button>
-            </div>
-        );
-    }
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6 text-left">

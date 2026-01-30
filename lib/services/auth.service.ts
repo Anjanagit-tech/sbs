@@ -93,7 +93,37 @@ export const authService = {
         try {
             const response = await apiClient.post<{ success: boolean; message: string }>(
                 API_CONFIG.ENDPOINTS.AUTH.FORGOT_PASSWORD,
-                { email }
+                { Email: email }
+            );
+            return response.data;
+        } catch (error) {
+            throw new Error(handleApiError(error));
+        }
+    },
+
+    /**
+     * Reset password with OTP
+     */
+    async resetPassword(data: { Email: string; OTP: string; NewPassword: string }): Promise<{ success: boolean; message: string }> {
+        try {
+            const response = await apiClient.post<{ success: boolean; message: string }>(
+                API_CONFIG.ENDPOINTS.AUTH.RESET_PASSWORD,
+                data
+            );
+            return response.data;
+        } catch (error) {
+            throw new Error(handleApiError(error));
+        }
+    },
+
+    /**
+     * Resend OTP
+     */
+    async resendOtp(email: string): Promise<{ success: boolean; message: string }> {
+        try {
+            const response = await apiClient.post<{ success: boolean; message: string }>(
+                API_CONFIG.ENDPOINTS.AUTH.RESEND_OTP,
+                { Email: email }
             );
             return response.data;
         } catch (error) {

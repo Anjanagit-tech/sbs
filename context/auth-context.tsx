@@ -3,6 +3,9 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/lib/services/auth.service';
+import { roleService } from '@/lib/services/role.service';
+import { useAppDispatch } from '@/lib/store/hooks';
+import { setAuth, clearAuth, setPermissions } from '@/lib/store/features/auth/authSlice';
 
 export type UserRole =
   | 'Site Team'
@@ -25,7 +28,7 @@ export interface User {
   phno: string | null;
   role: UserRole;
   status: 'ACTIVE' | 'INACTIVE' | 'PENDING';
-  lastLogin?: string;
+  lastLoginAt?: string;
   createdDate?: string;
 }
 
@@ -36,9 +39,10 @@ export interface AuthContextType {
   signup: (data: any) => Promise<{ success: boolean; error?: string }>;
   forgotPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
-  hasPermission: (requiredRole: UserRole[]) => boolean;
+  hasPermission: (requiredRole: UserRole[], permissionKey?: string) => boolean;
   sessionExpiry: number | null;
   isLoading: boolean;
+  permissions: any | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -57,8 +61,10 @@ const SESSION_TIMEOUT = 30 * 60 * 1000;
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [sessionExpiry, setSessionExpiry] = useState<number | null>(null);
+  const [permissions, setInternalPermissions] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+  const dispatch = useAppDispatch();
 
   // ✅ Load session from localStorage (client-only)
   useEffect(() => {
@@ -66,19 +72,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const storedUser = localStorage.getItem('auth_user');
     const storedToken = localStorage.getItem('auth_token');
+    const storedRefreshToken = localStorage.getItem('refresh_token');
     const storedExpiry = localStorage.getItem('session_expiry');
 
     if (storedUser && storedToken && storedExpiry) {
       const expiryTime = parseInt(storedExpiry);
       if (Date.now() < expiryTime) {
-        setUser(JSON.parse(storedUser));
+        setIsLoading(true);
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
         setSessionExpiry(expiryTime);
+
+        // Fetch permissions
+        roleService.getRolePermissions(parsedUser.role as UserRole).then(perms => {
+          if (perms) {
+            setInternalPermissions(perms.permissions);
+            dispatch(setPermissions(perms.permissions));
+          }
+        }).catch(err => console.error('Failed to fetch permissions during restoration:', err))
+          .finally(() => setIsLoading(false));
+
+        // Sync with Redux
+        dispatch(setAuth({
+          success: true,
+          message: 'Session restored',
+          status_code: 200,
+          data: {
+            Email: parsedUser.email,
+            access_token: storedToken,
+            refresh_token: storedRefreshToken || '',
+            UserType: parsedUser.role,
+            IsActive: parsedUser.status === 'ACTIVE',
+            token_type: 'Bearer'
+          }
+        }));
       } else {
         handleLogout();
       }
     }
     setIsLoading(false);
-  }, []);
+  }, [dispatch]);
 
   // ✅ Monitor session expiry
   useEffect(() => {
@@ -98,7 +131,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     try {
       setIsLoading(true);
-      const response = await authService.login({ Email: email, Password: password });
+      const response = await authService.login({
+        Email: email,
+        Password: password,
+        DeviceType: 'WEB'
+      });
 
       // Map API response to User
       const userData: User = {
@@ -123,6 +160,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(userData);
       setSessionExpiry(expiry);
+
+      // Fetch permissions for the logged in role
+      try {
+        const perms = await roleService.getRolePermissions(userData.role);
+        if (perms) {
+          setInternalPermissions(perms.permissions);
+          dispatch(setPermissions(perms.permissions));
+        }
+      } catch (err) {
+        console.error('Failed to fetch role permissions:', err);
+      }
+
+      // Sync with Redux
+      dispatch(setAuth(response));
 
       return { success: true };
     } catch (error) {
@@ -175,24 +226,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(null);
       setSessionExpiry(null);
+      setInternalPermissions(null);
       localStorage.removeItem('auth_user');
       localStorage.removeItem('auth_token');
       localStorage.removeItem('refresh_token');
       localStorage.removeItem('session_expiry');
-      router.replace('/');
+
+      // Sync with Redux
+      dispatch(clearAuth());
+
+      router.replace('/login');
     }
   };
 
   // Permission check
-  const hasPermission = (requiredRoles: UserRole[]): boolean => {
+  const hasPermission = (requiredRoles: UserRole[], permissionKey?: string): boolean => {
     if (!user) return false;
 
-    // Default level if role not in hierarchy
-    const userLevel = ROLE_HIERARCHY[user.role] ?? 0;
+    // If a specific permission key is provided, check the dynamic permissions
+    if (permissionKey && permissions) {
+      const keys = permissionKey.split('.');
+      let current = permissions;
+      for (const key of keys) {
+        if (current && typeof current === 'object' && key in current) {
+          current = current[key];
+        } else {
+          return false;
+        }
+      }
+      return current === true;
+    }
 
-    // Map required roles to numbers, default to 0
-    const requiredLevels = requiredRoles.map(role => ROLE_HIERARCHY[role] ?? 0);
+    // Fallback to role hierarchy if no permission key or no permissions object
+    // Normalize casing for the hierarchy check
+    const userRoleKey = (Object.keys(ROLE_HIERARCHY).find(
+      k => k.toUpperCase() === user.role.toUpperCase()
+    ) as UserRole) || user.role;
 
+    const userLevel = ROLE_HIERARCHY[userRoleKey] ?? 0;
+
+    const requiredLevels = requiredRoles.map(role => {
+      const normalizedKey = (Object.keys(ROLE_HIERARCHY).find(
+        k => k.toUpperCase() === role.toUpperCase()
+      ) as UserRole) || role;
+      return ROLE_HIERARCHY[normalizedKey] ?? 0;
+    });
     const requiredLevel = Math.min(...requiredLevels);
 
     return userLevel >= requiredLevel;
@@ -210,6 +288,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         hasPermission,
         sessionExpiry,
         isLoading,
+        permissions,
       }}
     >
       {children}

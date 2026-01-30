@@ -9,7 +9,7 @@ export interface User {
     phno: string | null;
     role: UserRole;
     status: 'ACTIVE' | 'INACTIVE' | 'PENDING';
-    lastLogin: string;
+    lastLoginAt: string;
     createdDate: string;
     // API specific fields
     userType?: string;
@@ -63,8 +63,8 @@ export const userService = {
                 ...user,
                 // Map role from roles array or userType
                 role: user.roles?.[0]?.name || user.userType || 'User',
-                // Ensure lastLogin has a value
-                lastLogin: user.lastLogin || '-',
+                // Ensure lastLoginAt is mapped to what the table expects or kept as is
+                lastLoginAt: user.lastLoginAt || '-',
                 createdDate: user.createdDate || new Date().toISOString()
             }));
 
