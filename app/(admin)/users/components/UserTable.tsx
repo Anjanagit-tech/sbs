@@ -3,6 +3,7 @@
 import { Edit, Ban, CheckCircle, Trash2, ChevronUp, ChevronDown, Eye } from 'lucide-react';
 import { UserRole } from '@/context/auth-context';
 import { getRoleLabel } from '@/lib/utils/role-mapper';
+import { formatDate } from '@/lib/utils/date-utils';
 
 export interface User {
     id: string;
@@ -143,7 +144,7 @@ export default function UserTable({
                                 <td className="px-6 py-4 text-sm text-gray-600">{user.email}</td>
                                 <td className="px-6 py-4 text-sm">{getRoleBadge(user.role)}</td>
                                 <td className="px-6 py-4 text-sm">{getStatusBadge(user.status)}</td>
-                                <td className="px-6 py-4 text-sm text-gray-600">{user.lastLoginAt}</td>
+                                <td className="px-6 py-4 text-sm text-gray-600">{formatDate(user.lastLoginAt)}</td>
                                 <td className="px-6 py-4 text-sm">
                                     <div className="flex items-center gap-2">
                                         <button

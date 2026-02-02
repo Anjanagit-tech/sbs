@@ -5,32 +5,31 @@
  * This utility ensures consistent labeling across the application.
  */
 
-export const ROLE_LABELS: Record<string, string> = {
-    'Site Team': 'Manager',    // Backend 'Site Team' -> UI 'Manager'
-    'Manager': 'Site Team',    // Backend 'Manager' -> UI 'Site Team'
-    'Project Manager': 'Project Manager',
-    'Subcontractor': 'Subcontractor',
-    'Fabrication': 'Fabrication',
-    'QS': 'QS',
-    'Delivery Driver': 'Delivery Driver',
-    'Designer': 'Designer',
-    'Management': 'Management',
-    'Admin': 'Admin',
-    'User': 'User',
-    'Read-only': 'Read-only',
-};
-
 /**
- * Gets the display label for a role value from the backend
+ * Role Mapping Utility
+ *
+ * Dynamically normalizes role names from the backend.
+ * Converts 'SUPER_ADMIN' -> 'Super Admin', 'site_team' -> 'Site Team', etc.
  */
+
 export const getRoleLabel = (role: string): string => {
-    return ROLE_LABELS[role] || role;
+    if (!role) return '';
+
+    // Handle special cases strictly if needed, otherwise use generic formatting
+    if (role === 'QS') return 'QS';
+
+    return role
+        .toLowerCase()
+        .split(/[_\s-]+/) // Split by underscore, space, or hyphen
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
 };
 
 /**
- * Gets the backend value for a display label (if needed)
+ * Legacy support for getting backend value - now just returns the label as backend matches label 
+ * or we rely on the normalized value.
  */
 export const getRoleValueFromLabel = (label: string): string => {
-    const inverted = Object.entries(ROLE_LABELS).find(([_, l]) => l === label);
-    return inverted ? inverted[0] : label;
+    return label;
 };
+

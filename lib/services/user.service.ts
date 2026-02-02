@@ -58,14 +58,17 @@ export const userService = {
                 { params }
             );
 
+            // Handle potential variations in API response structure
+            const userData = response.data.data || (Array.isArray(response.data) ? response.data : []);
+
             // Map API response to frontend User model
-            const mappedUsers = response.data.data.map((user: any) => ({
+            const mappedUsers = userData.map((user: any) => ({
                 ...user,
                 // Map role from roles array or userType
                 role: user.roles?.[0]?.name || user.userType || 'User',
                 // Ensure lastLoginAt is mapped to what the table expects or kept as is
-                lastLoginAt: user.lastLoginAt || '-',
-                createdDate: user.createdDate || new Date().toISOString()
+                lastLoginAt: user.lastLoginAt || user.lastLogin || user.last_login_at || user.last_login || user.LastLoginAt || '-',
+                createdDate: user.createdDate || user.created_at || user.CreatedAt || new Date().toISOString()
             }));
 
             return {
@@ -99,9 +102,19 @@ export const userService = {
      */
     async createUser(data: CreateUserRequest): Promise<User> {
         try {
+            // Swagger expects 'role' as a string (ID or Name depending on backend implementation)
+            const payload = {
+                fullName: data.fullName,
+                email: data.email,
+                password: data.password,
+                phno: data.phno ? data.phno.replace(/\D/g, '') : data.phno,
+                role: data.role,
+                status: data.status
+            };
+
             const response = await apiClient.post<User>(
                 API_CONFIG.ENDPOINTS.USERS.BASE,
-                data
+                payload
             );
             return response.data;
         } catch (error) {
@@ -115,9 +128,19 @@ export const userService = {
     async updateUser(data: UpdateUserRequest): Promise<User> {
         try {
             const { id, ...updateData } = data;
+
+            // Map frontend camelCase to backend keys (confirmed camelCase in Swagger)
+            const payload: any = {};
+            if (updateData.fullName) payload.fullName = updateData.fullName;
+            if (updateData.phno !== undefined) {
+                payload.phno = updateData.phno ? updateData.phno.replace(/\D/g, '') : updateData.phno;
+            }
+            if (updateData.role) payload.role = updateData.role;
+            if (updateData.status) payload.status = updateData.status;
+
             const response = await apiClient.put<User>(
                 API_CONFIG.ENDPOINTS.USERS.BY_ID(id),
-                updateData
+                payload
             );
             return response.data;
         } catch (error) {

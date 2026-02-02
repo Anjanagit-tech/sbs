@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { UserRole } from '@/context/auth-context';
 import { toast } from 'sonner';
 import { roleService, Role } from '@/lib/services/role.service';
+import { getRoleLabel } from '@/lib/utils/role-mapper';
 
 interface UserAddProps {
     isOpen: boolean;
@@ -31,6 +32,21 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
 
     useEffect(() => {
         if (isOpen) {
+            // Reset form data when opening
+            setFormData({
+                fullName: '',
+                email: '',
+                password: '',
+                phno: '',
+                role: roles.length > 0 ? roles[0].id : '',
+                status: 'ACTIVE',
+            });
+            setFormErrors({
+                fullName: '',
+                email: '',
+                password: '',
+                role: '',
+            });
             fetchRoles();
         }
     }, [isOpen]);
@@ -38,6 +54,8 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
     const fetchRoles = async () => {
         try {
             const fetchedRoles = await roleService.getRoles();
+            console.log('Fetched Roles:', fetchedRoles);
+
             setRoles(fetchedRoles);
             // Set default role if available and not set
             if (fetchedRoles.length > 0 && !formData.role) {
@@ -71,7 +89,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
             isValid = false;
         }
 
-        if (formData.phno && !/^\+?[\d\s-()]{10,}$/.test(formData.phno)) {
+        if (formData.phno && !/^[\d\s+]+$/.test(formData.phno)) {
             errors.phno = 'Invalid phone number format';
             isValid = false;
         }
@@ -155,7 +173,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
-                            placeholder="+1 (555) 000-0000"
+                            placeholder="+44 7000 000000"
                         />
                         {(formErrors as any).phno && <p className="text-red-600 text-xs mt-1">{(formErrors as any).phno}</p>}
                     </div>
@@ -191,9 +209,9 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                             <option value="">Select a role</option>
                             {roles.map((role) => (
                                 <option key={role.id} value={role.id}>
-                                    {role.name}
+                                    {getRoleLabel(role.name)}
                                 </option>
-                            ))}
+                            ))}_NEWLINE_MARKER_
                         </select>
                         {formErrors.role && <p className="text-red-600 text-xs mt-1">{formErrors.role}</p>}
                     </div>

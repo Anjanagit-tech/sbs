@@ -7,19 +7,10 @@ import { roleService } from '@/lib/services/role.service';
 import { useAppDispatch } from '@/lib/store/hooks';
 import { setAuth, clearAuth, setPermissions } from '@/lib/store/features/auth/authSlice';
 
-export type UserRole =
-  | 'Site Team'
-  | 'Project Manager'
-  | 'Subcontractor'
-  | 'Fabrication'
-  | 'QS'
-  | 'Delivery Driver'
-  | 'Designer'
-  | 'Management'
-  | 'Admin'
-  | 'Manager'
-  | 'User'
-  | 'Read-only';
+import { getRoleLabel } from '@/lib/utils/role-mapper';
+
+// Dynamic role type
+export type UserRole = string;
 
 export interface User {
   id: string;
@@ -48,7 +39,8 @@ export interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Role hierarchy
-const ROLE_HIERARCHY: Partial<Record<UserRole, number>> = {
+const ROLE_HIERARCHY: Record<string, number> = {
+  'Super Admin': 5,
   'Admin': 4,
   'Manager': 3,
   'User': 2,
@@ -101,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             Email: parsedUser.email,
             access_token: storedToken,
             refresh_token: storedRefreshToken || '',
-            UserType: parsedUser.role,
+            UserType: parsedUser.role, // This should already be normalized in storedUser
             IsActive: parsedUser.status === 'ACTIVE',
             token_type: 'Bearer'
           }
@@ -137,13 +129,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         DeviceType: 'WEB'
       });
 
+      // Normalize role using the mapper
+      const normalizedRole = getRoleLabel(response.data.UserType) as UserRole;
+
       // Map API response to User
       const userData: User = {
         id: response.data.Email,
         fullName: response.data.Email.split('@')[0],
         email: response.data.Email,
         phno: null,
-        role: response.data.UserType as UserRole,
+        role: normalizedRole,
         status: response.data.IsActive ? 'ACTIVE' : 'INACTIVE',
       };
 

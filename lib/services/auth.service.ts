@@ -10,7 +10,11 @@ export const authService = {
         try {
             const response = await apiClient.post<LoginResponse>(
                 API_CONFIG.ENDPOINTS.AUTH.LOGIN,
-                credentials
+                {
+                    Email: credentials.Email,
+                    Password: credentials.Password,
+                    DeviceType: credentials.DeviceType || 'WEB'
+                }
             );
 
             // Store tokens in localStorage

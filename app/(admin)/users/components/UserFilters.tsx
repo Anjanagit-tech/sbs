@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Search, Download } from 'lucide-react';
 import { roleService, Role } from '@/lib/services/role.service';
+import { getRoleLabel } from '@/lib/utils/role-mapper';
 
 interface UserFiltersProps {
     searchTerm: string;
@@ -57,7 +58,7 @@ export default function UserFilters({
                     <option value="all">All Roles</option>
                     {roles.map((role) => (
                         <option key={role.id} value={role.name}>
-                            {role.name}
+                            {getRoleLabel(role.name)}
                         </option>
                     ))}
                 </select>

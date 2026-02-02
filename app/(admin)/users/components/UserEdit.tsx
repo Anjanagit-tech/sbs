@@ -5,6 +5,7 @@ import { UserRole } from '@/context/auth-context';
 import { toast } from 'sonner';
 import { User } from './UserTable';
 import { roleService, Role } from '@/lib/services/role.service';
+import { getRoleLabel } from '@/lib/utils/role-mapper';
 
 interface UserEditProps {
     isOpen: boolean;
@@ -37,6 +38,7 @@ export default function UserEdit({ isOpen, onClose, onSave, user }: UserEditProp
     const fetchRoles = async () => {
         try {
             const fetchedRoles = await roleService.getRoles();
+
             setRoles(fetchedRoles);
         } catch (error) {
             console.error('Failed to fetch roles:', error);
@@ -81,7 +83,7 @@ export default function UserEdit({ isOpen, onClose, onSave, user }: UserEditProp
             isValid = false;
         }
 
-        if (formData.phno && !/^\+?[\d\s-()]{10,}$/.test(formData.phno)) {
+        if (formData.phno && !/^[\d\s+]+$/.test(formData.phno)) {
             errors.phno = 'Invalid phone number format';
             isValid = false;
         }
@@ -135,10 +137,11 @@ export default function UserEdit({ isOpen, onClose, onSave, user }: UserEditProp
                                 setFormData({ ...formData, email: e.target.value });
                                 setFormErrors({ ...formErrors, email: '' });
                             }}
-                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.email
-                                ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
-                                : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
+                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all bg-gray-100 text-gray-500 cursor-not-allowed ${formErrors.email
+                                ? 'border-red-500'
+                                : 'border-gray-200'
                                 }`}
+                            disabled
                         />
                         {formErrors.email && <p className="text-red-600 text-xs mt-1">{formErrors.email}</p>}
                     </div>
@@ -157,7 +160,7 @@ export default function UserEdit({ isOpen, onClose, onSave, user }: UserEditProp
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
-                            placeholder="+1 (555) 000-0000"
+                            placeholder="+44 7000 000000"
                         />
                         {(formErrors as any).phno && <p className="text-red-600 text-xs mt-1">{(formErrors as any).phno}</p>}
                     </div>
@@ -179,7 +182,7 @@ export default function UserEdit({ isOpen, onClose, onSave, user }: UserEditProp
                             <option value="">Select a role</option>
                             {roles.map((role) => (
                                 <option key={role.id} value={role.id}>
-                                    {role.name}
+                                    {getRoleLabel(role.name)}
                                 </option>
                             ))}
                         </select>

@@ -43,12 +43,14 @@ apiClient.interceptors.response.use(
                 // Try to refresh the token
                 const refreshToken = localStorage.getItem('refresh_token');
                 if (refreshToken) {
+                    console.log('Attempting token refresh...');
                     const response = await axios.post(
                         `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.AUTH.REFRESH}`,
                         { refresh_token: refreshToken }
                     );
 
                     // Handle potentially wrapped response
+                    // Backend structure observed: { success: true, data: { access_token, refresh_token }, ... }
                     const responseData = response.data.data || response.data;
                     const { access_token, refresh_token: newRefreshToken } = responseData;
 
@@ -56,6 +58,7 @@ apiClient.interceptors.response.use(
                         throw new Error('Access token not found in refresh response');
                     }
 
+                    console.log('Token refresh successful');
                     // Store new tokens
                     localStorage.setItem('auth_token', access_token);
                     if (newRefreshToken) {
@@ -67,14 +70,21 @@ apiClient.interceptors.response.use(
                         originalRequest.headers.Authorization = `Bearer ${access_token}`;
                     }
                     return apiClient(originalRequest);
+                } else {
+                    console.warn('No refresh token available, redirecting to login');
                 }
             } catch (refreshError) {
+                console.error('Token refresh failed:', refreshError);
                 // If refresh fails, clear auth data and redirect to login
                 localStorage.removeItem('auth_token');
                 localStorage.removeItem('refresh_token');
                 localStorage.removeItem('auth_user');
                 localStorage.removeItem('session_expiry');
-                window.location.href = '/';
+
+                // Only redirect if we're not already on the login page
+                if (window.location.pathname !== '/login') {
+                    window.location.href = '/login';
+                }
                 return Promise.reject(refreshError);
             }
         }
@@ -106,6 +116,7 @@ export const handleApiError = (error: unknown): string => {
             return `Request error: ${error.message}`;
         }
     }
-    // Something else happened
+    // Something else happened (like a JS runtime error)
+    console.error('Non-API Error:', error);
     return 'An unexpected error occurred. Please try again.';
 };
