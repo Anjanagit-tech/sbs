@@ -34,7 +34,7 @@ export const API_CONFIG = {
         },
         // Project Management
         PROJECTS: {
-            BASE: '/projects/',
+            BASE: '/projects',
             BY_ID: (id: string) => `/projects/${id}`,
             BULK_DELETE: '/projects/bulk-delete',
             EXPORT: '/projects/export',

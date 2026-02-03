@@ -9,15 +9,12 @@ import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
 import {
     setUsers,
     setLoading,
-    toggleSelectUser,
-    selectAllUsers,
     setSearchTerm,
     setFilterRole,
     setFilterStatus,
     setCurrentPage,
     setItemsPerPage,
     toggleSort,
-    setSelectedUsers,
 } from '@/lib/store/features/user/userSlice';
 
 import UserTable, { User, SortField, SortOrder } from './UserTable';
@@ -26,7 +23,6 @@ import UserAdd from './UserAdd';
 import UserEdit from './UserEdit';
 import UserView from './UserView';
 import PaginationFooter from './PaginationFooter';
-import SelectionActionsBar from './SelectionActionsBar';
 
 export default function UserList() {
     const dispatch = useAppDispatch();
@@ -34,7 +30,6 @@ export default function UserList() {
         users,
         totalUsers,
         isLoading,
-        selectedUsers,
         filters,
         pagination,
         sorting
@@ -132,34 +127,10 @@ export default function UserList() {
         });
     };
 
-    const handleBulkDelete = () => {
-        if (selectedUsers.length === 0) {
-            toast.error('No users selected');
-            return;
-        }
 
-        setConfirmDialog({
-            isOpen: true,
-            title: 'Delete Multiple Users',
-            message: `Are you sure you want to delete ${selectedUsers.length} user(s)? This action cannot be undone.`,
-            onConfirm: async () => {
-                try {
-                    await userService.bulkDeleteUsers(selectedUsers);
-                    toast.success(`${selectedUsers.length} user(s) deleted successfully`);
-                    dispatch(setSelectedUsers([]));
-                    fetchUsers();
-                } catch (error) {
-                    toast.error('Failed to delete users');
-                }
-                setConfirmDialog({ ...confirmDialog, isOpen: false });
-            },
-        });
-    };
 
     const handleBulkExport = (usersToExport?: User[]) => {
-        const list = usersToExport || (selectedUsers.length > 0
-            ? users.filter(u => selectedUsers.includes(u.id))
-            : users);
+        const list = usersToExport || users;
 
         const csv = [
             ['Name', 'Email', 'Role', 'Status', 'Last Login', 'Created Date'],
@@ -180,14 +151,6 @@ export default function UserList() {
         a.download = `users-${new Date().toISOString().split('T')[0]}.csv`;
         a.click();
         toast.success('Users exported successfully');
-    };
-
-    const handleSelectAll = () => {
-        dispatch(selectAllUsers());
-    };
-
-    const handleSelectUser = (id: string) => {
-        dispatch(toggleSelectUser(id));
     };
 
     const handleSaveNewUser = async (formData: any) => {
@@ -229,11 +192,7 @@ export default function UserList() {
                 </button>
             </div>
 
-            <SelectionActionsBar
-                selectedCount={selectedUsers.length}
-                onExportSelected={() => handleBulkExport()}
-                onDeleteSelected={handleBulkDelete}
-            />
+
 
             <UserFilters
                 searchTerm={searchTerm}
@@ -248,9 +207,6 @@ export default function UserList() {
             <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-lg">
                 <UserTable
                     users={users}
-                    selectedUsers={selectedUsers}
-                    onSelectUser={handleSelectUser}
-                    onSelectAll={handleSelectAll}
                     onSort={handleSort}
                     sortField={sortField}
                     sortOrder={sortOrder}

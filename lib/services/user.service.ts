@@ -53,9 +53,29 @@ export const userService = {
      */
     async getUsers(params: UserListParams = {}): Promise<UserListResponse> {
         try {
+            // Map frontend params to API expected format
+            const sortMapping: Record<string, string> = {
+                'fullName': 'Name',
+                'email': 'Email',
+                'role': 'Role',
+                'status': 'Status',
+                'lastLoginAt': 'LastLoginAt',
+                'createdDate': 'CreatedDate'
+            };
+
+            const apiParams = {
+                page: params.page,
+                limit: params.limit,
+                search: params.search,
+                status: params.status,
+                role: params.role,
+                sort_by: params.sortBy ? (sortMapping[params.sortBy] || params.sortBy) : undefined,
+                sort_order: params.sortOrder
+            };
+
             const response = await apiClient.get<any>(
                 API_CONFIG.ENDPOINTS.USERS.BASE,
-                { params }
+                { params: apiParams }
             );
 
             // Handle potential variations in API response structure
@@ -107,7 +127,7 @@ export const userService = {
                 fullName: data.fullName,
                 email: data.email,
                 password: data.password,
-                phno: data.phno ? data.phno.replace(/\D/g, '') : data.phno,
+                phno: data.phno,
                 role: data.role,
                 status: data.status
             };
@@ -133,7 +153,7 @@ export const userService = {
             const payload: any = {};
             if (updateData.fullName) payload.fullName = updateData.fullName;
             if (updateData.phno !== undefined) {
-                payload.phno = updateData.phno ? updateData.phno.replace(/\D/g, '') : updateData.phno;
+                payload.phno = updateData.phno;
             }
             if (updateData.role) payload.role = updateData.role;
             if (updateData.status) payload.status = updateData.status;

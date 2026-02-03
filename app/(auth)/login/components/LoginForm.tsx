@@ -64,7 +64,7 @@ export function LoginForm() {
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-6 text-left" noValidate>
+        <form onSubmit={handleSubmit} className="space-y-6 text-left" noValidate autoComplete="off">
             {error && (
                 <div className="bg-red-50 border-2 border-red-500 rounded-lg p-3 mb-6">
                     <p className="text-red-700 text-sm font-medium">{error}</p>

@@ -83,7 +83,7 @@ export default function UserEdit({ isOpen, onClose, onSave, user }: UserEditProp
             isValid = false;
         }
 
-        if (formData.phno && !/^[\d\s+]+$/.test(formData.phno)) {
+        if (formData.phno && !/^[\d\s+()-]+$/.test(formData.phno)) {
             errors.phno = 'Invalid phone number format';
             isValid = false;
         }

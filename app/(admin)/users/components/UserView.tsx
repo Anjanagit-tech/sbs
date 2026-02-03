@@ -1,6 +1,7 @@
 "use client";
 
 import { User, getRoleBadge, getStatusBadge } from './UserTable';
+import { formatDate } from '@/lib/utils/date-utils';
 
 interface UserViewProps {
     isOpen: boolean;
@@ -36,11 +37,11 @@ export default function UserView({ isOpen, onClose, user }: UserViewProps) {
                     </div>
                     <div className="border-b border-gray-200 pb-3">
                         <p className="text-xs text-gray-500 mb-1">Last Login</p>
-                        <p className="text-base text-gray-900">{user.lastLoginAt}</p>
+                        <p className="text-base text-gray-900">{formatDate(user.lastLoginAt)}</p>
                     </div>
                     <div>
                         <p className="text-xs text-gray-500 mb-1">Created Date</p>
-                        <p className="text-base text-gray-900">{user.createdDate}</p>
+                        <p className="text-base text-gray-900">{formatDate(user.createdDate)}</p>
                     </div>
                 </div>
                 <button

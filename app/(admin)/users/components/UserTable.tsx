@@ -21,9 +21,6 @@ export type SortOrder = 'asc' | 'desc';
 
 interface UserTableProps {
     users: User[];
-    selectedUsers: string[];
-    onSelectUser: (id: string) => void;
-    onSelectAll: () => void;
     onSort: (field: SortField) => void;
     sortField: SortField;
     sortOrder: SortOrder;
@@ -66,9 +63,6 @@ export const getRoleBadge = (role: string) => {
 
 export default function UserTable({
     users,
-    selectedUsers,
-    onSelectUser,
-    onSelectAll,
     onSort,
     sortField,
     sortOrder,
@@ -88,14 +82,7 @@ export default function UserTable({
                 <table className="w-full">
                     <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b-2 border-gray-200">
                         <tr>
-                            <th className="px-6 py-4 text-left">
-                                <input
-                                    type="checkbox"
-                                    checked={selectedUsers.length === users.length && users.length > 0}
-                                    onChange={onSelectAll}
-                                    className="w-5 h-5 cursor-pointer"
-                                />
-                            </th>
+
                             <th
                                 className="px-6 py-4 text-left text-sm font-bold text-gray-700 cursor-pointer hover:bg-gray-200 transition-colors"
                                 onClick={() => onSort('fullName')}
@@ -132,14 +119,7 @@ export default function UserTable({
                     <tbody className="divide-y divide-gray-100">
                         {users.map((user) => (
                             <tr key={user.id} className="hover:bg-blue-50 transition-colors">
-                                <td className="px-6 py-4">
-                                    <input
-                                        type="checkbox"
-                                        checked={selectedUsers.includes(user.id)}
-                                        onChange={() => onSelectUser(user.id)}
-                                        className="w-5 h-5 cursor-pointer"
-                                    />
-                                </td>
+
                                 <td className="px-6 py-4 text-sm font-medium text-gray-900">{user.fullName}</td>
                                 <td className="px-6 py-4 text-sm text-gray-600">{user.email}</td>
                                 <td className="px-6 py-4 text-sm">{getRoleBadge(user.role)}</td>
@@ -171,13 +151,13 @@ export default function UserTable({
                                         >
                                             {user.status === 'ACTIVE' ? <Ban className="w-5 h-5" /> : <CheckCircle className="w-5 h-5" />}
                                         </button>
-                                        {/* <button
+                                        <button
                                             onClick={() => onDelete(user.id)}
                                             className="p-2 text-red-600 hover:bg-red-100 rounded-lg transition-colors"
                                             title="Delete User"
                                         >
                                             <Trash2 className="w-5 h-5" />
-                                        </button> */}
+                                        </button>
                                     </div>
                                 </td>
                             </tr>

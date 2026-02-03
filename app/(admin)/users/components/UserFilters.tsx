@@ -50,18 +50,7 @@ export default function UserFilters({
                         className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
                     />
                 </div>
-                <select
-                    value={filterRole}
-                    onChange={(e) => onRoleChange(e.target.value)}
-                    className="px-6 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all font-medium"
-                >
-                    <option value="all">All Roles</option>
-                    {roles.map((role) => (
-                        <option key={role.id} value={role.name}>
-                            {getRoleLabel(role.name)}
-                        </option>
-                    ))}
-                </select>
+
                 <select
                     value={filterStatus}
                     onChange={(e) => onStatusChange(e.target.value)}

@@ -9,6 +9,7 @@ import { ProductFilter } from './ProductFilter';
 import { ProductTable } from './ProductTable';
 import { ProductView } from './ProductView';
 import { ProductEdit } from './ProductEdit';
+import PaginationFooter from './PaginationFooter';
 
 // Convert backend Project to UI Project
 function convertToUIProject(project: Project): UIProject {
@@ -46,6 +47,8 @@ export default function ProjectManagementPage() {
     const [loading, setLoading] = useState(true);
 
     const [projects, setProjects] = useState<UIProject[]>([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(10);
 
     const [formData, setFormData] = useState({
         status: 'Live' as 'Live' | 'Closed',
@@ -84,6 +87,17 @@ export default function ProjectManagementPage() {
         if (filterDrawings === 'all') return true;
         return project.drawingsUploaded === filterDrawings;
     });
+
+    // Reset page when filters change
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, filterStatus, filterDrawings]);
+
+    // Calculate pagination
+    const paginatedProjects = filteredProjects.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+    );
 
     const handleSync = async () => {
         try {
@@ -258,13 +272,22 @@ export default function ProjectManagementPage() {
             />
 
             {/* Projects List */}
-            <ProductTable
-                projects={filteredProjects}
-                expandedProject={expandedProject}
-                onExpand={setExpandedProject}
-                onEdit={handleOpenModal}
-                onView={handleViewProject}
-            />
+            <div className="bg-white rounded-2xl border border-gray-200 shadow-lg">
+                <ProductTable
+                    projects={paginatedProjects}
+                    expandedProject={expandedProject}
+                    onExpand={setExpandedProject}
+                    onEdit={handleOpenModal}
+                    onView={handleViewProject}
+                />
+                <PaginationFooter
+                    currentPage={currentPage}
+                    itemsPerPage={itemsPerPage}
+                    totalItems={filteredProjects.length}
+                    onPageChange={setCurrentPage}
+                    onItemsPerPageChange={setItemsPerPage}
+                />
+            </div>
 
             {/* Edit Modal */}
             {showModal && editingProject && (
