@@ -63,6 +63,7 @@ export interface LoginResponseData {
     Email: string;
     UserType: string;
     IsActive: boolean;
+    expires_in?: number; // Duration in seconds
 }
 
 export interface LoginResponse {
@@ -72,10 +73,17 @@ export interface LoginResponse {
     success: boolean;
 }
 
-export interface RefreshTokenResponse {
+export interface RefreshTokenResponseData {
     access_token: string;
-    refresh_token?: string;
+    refresh_token: string;
     token_type: string;
+}
+
+export interface RefreshTokenResponse {
+    success: boolean;
+    message: string;
+    status_code: number;
+    data: RefreshTokenResponseData;
 }
 
 export interface ForgotPasswordRequest {

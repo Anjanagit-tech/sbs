@@ -1,34 +1,38 @@
 import apiClient, { handleApiError } from '../api-client';
 import { API_CONFIG } from '../api-config';
 
+// Backend API Response Interface
 export interface Project {
     id: string;
-    name: string;
-    clientId: string;
-    clientName: string;
-    status: 'Planning' | 'Active' | 'On Hold' | 'Completed' | 'Cancelled';
-    priority: 'Low' | 'Medium' | 'High' | 'Critical';
-    startDate: string;
-    endDate: string;
-    budget: number;
-    smartsheetId?: string;
-    createdDate: string;
-    lastSynced?: string;
+    ProjectName: string;
+    ProjectCode: string;
+    ProjectStatus: 'Open' | 'Closed';
+    CADDrawingsUploaded: boolean;
+    ProjectAddress: string;
+    ProjectLocationCoordinates: string;
+    ProjectManagerUserID: string;
+    SiteAgentUserID: string;
+    ClientID: string;
+    created_at: string;
+    updated_at: string;
+    subjobs: SubJob[];
 }
 
-export interface CreateProjectRequest {
-    name: string;
-    clientId: string;
-    status: 'Planning' | 'Active' | 'On Hold' | 'Completed' | 'Cancelled';
-    priority: 'Low' | 'Medium' | 'High' | 'Critical';
-    startDate: string;
-    endDate: string;
-    budget: number;
-    smartsheetId?: string;
-}
-
-export interface UpdateProjectRequest extends Partial<CreateProjectRequest> {
+export interface SubJob {
     id: string;
+    SubJobNumber: string;
+    SubJobDescription: string;
+    SubJobStatus: 'Open' | 'Closed';
+}
+
+export interface UpdateProjectRequest {
+    ProjectStatus?: 'Open' | 'Closed';
+    CADDrawingsUploaded?: boolean;
+    ClientID?: string;
+    ProjectAddress?: string;
+    ProjectLocationCoordinates?: string;
+    ProjectManagerUserID?: string;
+    SiteAgentUserID?: string;
 }
 
 export interface ProjectListParams {
@@ -42,25 +46,29 @@ export interface ProjectListParams {
     sortOrder?: 'asc' | 'desc';
 }
 
-export interface ProjectListResponse {
-    projects: Project[];
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-}
-
 export interface SmartsheetSyncResponse {
     success: boolean;
     message: string;
     syncedAt: string;
 }
 
+export interface ProjectListResponse {
+    success: boolean;
+    message: string;
+    data: Project[];
+    page: number;
+    limit: number;
+    total_record: number;
+}
+
+
 export const projectService = {
     /**
-     * Get list of projects with pagination and filters
+     * Get list of all projects
      */
-    async getProjects(params: ProjectListParams = {}): Promise<ProjectListResponse> {
+    async getProjects(
+        params: ProjectListParams = {}
+    ): Promise<ProjectListResponse> {
         try {
             const response = await apiClient.get<ProjectListResponse>(
                 API_CONFIG.ENDPOINTS.PROJECTS.BASE,
@@ -87,29 +95,13 @@ export const projectService = {
     },
 
     /**
-     * Create a new project
-     */
-    async createProject(data: CreateProjectRequest): Promise<Project> {
-        try {
-            const response = await apiClient.post<Project>(
-                API_CONFIG.ENDPOINTS.PROJECTS.BASE,
-                data
-            );
-            return response.data;
-        } catch (error) {
-            throw new Error(handleApiError(error));
-        }
-    },
-
-    /**
      * Update an existing project
      */
-    async updateProject(data: UpdateProjectRequest): Promise<Project> {
+    async updateProject(id: string, data: UpdateProjectRequest): Promise<Project> {
         try {
-            const { id, ...updateData } = data;
             const response = await apiClient.put<Project>(
                 API_CONFIG.ENDPOINTS.PROJECTS.BY_ID(id),
-                updateData
+                data
             );
             return response.data;
         } catch (error) {
@@ -140,24 +132,6 @@ export const projectService = {
     },
 
     /**
-     * Export projects to CSV
-     */
-    async exportProjects(params: ProjectListParams = {}): Promise<Blob> {
-        try {
-            const response = await apiClient.get(
-                API_CONFIG.ENDPOINTS.PROJECTS.EXPORT,
-                {
-                    params,
-                    responseType: 'blob',
-                }
-            );
-            return response.data;
-        } catch (error) {
-            throw new Error(handleApiError(error));
-        }
-    },
-
-    /**
      * Sync project with Smartsheet
      */
     async syncWithSmartsheet(id: string): Promise<SmartsheetSyncResponse> {
@@ -170,4 +144,5 @@ export const projectService = {
             throw new Error(handleApiError(error));
         }
     },
+
 };

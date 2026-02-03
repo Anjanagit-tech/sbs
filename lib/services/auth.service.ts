@@ -61,12 +61,44 @@ export const authService = {
      */
     async refreshToken(refreshToken: string): Promise<RefreshTokenResponse> {
         try {
-            const response = await apiClient.post<RefreshTokenResponse>(
+            console.log('🔄 Calling refresh token API...');
+
+            const payload = {
+                refresh_token: refreshToken
+            };
+
+            const response = await apiClient.post<any>(
                 API_CONFIG.ENDPOINTS.AUTH.REFRESH,
-                { refresh_token: refreshToken }
+                payload
             );
+
+            console.log('✅ API Raw Response:', response.data);
+
+            // Robust response parsing
+            const responseData = response.data?.data || response.data;
+            const access_token = responseData?.access_token || responseData?.AccessToken;
+            const new_refresh_token = responseData?.refresh_token || responseData?.RefreshToken;
+
+            if (access_token) {
+                return {
+                    success: true,
+                    status_code: 200,
+                    message: 'Token refreshed successfully',
+                    data: {
+                        access_token: access_token,
+                        refresh_token: new_refresh_token || refreshToken, // Fallback to existing if not rotated
+                        token_type: 'Bearer'
+                    }
+                };
+            }
+
+            // If we couldn't find the token, return the raw response assuming it might be an error structure
+            // or let the validation in the caller fail
             return response.data;
-        } catch (error) {
+
+        } catch (error: any) {
+            console.error('❌ Refresh token error:', error);
+            console.error('Error response:', error.response?.data);
             throw new Error(handleApiError(error));
         }
     },

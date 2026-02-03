@@ -35,9 +35,15 @@ export function Navbar() {
                 return;
             }
 
-            const minutes = Math.floor(remaining / 60000);
+            const hours = Math.floor(remaining / 3600000);
+            const minutes = Math.floor((remaining % 3600000) / 60000);
             const seconds = Math.floor((remaining % 60000) / 1000);
-            setTimeRemaining(`${minutes}m ${seconds}s`);
+
+            let formatted = '';
+            if (hours > 0) formatted += `${hours}h `;
+            formatted += `${minutes}m ${seconds}s`;
+
+            setTimeRemaining(formatted);
         };
 
         updateTimer();

@@ -28,8 +28,10 @@ authListenerMiddleware.startListening({
         };
         localStorage.setItem('auth_user', JSON.stringify(user));
 
-        // Set session expiry (e.g., 24 hours from now)
-        const expiry = new Date().getTime() + 24 * 60 * 60 * 1000;
+        // Set session expiry to 24 hours
+        // Note: The API doesn't provide expires_in, so we use a fixed duration
+        const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+        const expiry = new Date().getTime() + SESSION_DURATION;
         localStorage.setItem('session_expiry', expiry.toString());
     },
 });

@@ -1,12 +1,12 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/lib/services/auth.service';
 import { roleService } from '@/lib/services/role.service';
 import { useAppDispatch } from '@/lib/store/hooks';
 import { setAuth, clearAuth, setPermissions } from '@/lib/store/features/auth/authSlice';
-
+import { SessionTimeoutPrompt } from '@/lib/ui/SessionTimeoutPrompt';
 import { getRoleLabel } from '@/lib/utils/role-mapper';
 
 // Dynamic role type
@@ -47,14 +47,18 @@ const ROLE_HIERARCHY: Record<string, number> = {
   'Read-only': 1,
 };
 
-// Session timeout (30 minutes)
-const SESSION_TIMEOUT = 30 * 60 * 1000;
+// Session timeout configurations
+// Session timeout configurations
+const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+const IDLE_TIMEOUT = 5 * 60 * 1000; // 5 minutes inactivity
+const MAX_SESSION_DURATION = 30 * 24 * 60 * 60 * 1000; // 30 days max lifespan
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [sessionExpiry, setSessionExpiry] = useState<number | null>(null);
   const [permissions, setInternalPermissions] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [showTimeoutPrompt, setShowTimeoutPrompt] = useState(false);
   const router = useRouter();
   const dispatch = useAppDispatch();
 
@@ -69,11 +73,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (storedUser && storedToken && storedExpiry) {
       const expiryTime = parseInt(storedExpiry);
-      if (Date.now() < expiryTime) {
+      const sessionStart = localStorage.getItem('session_start');
+      const now = Date.now();
+
+      // 1. Check if session has exceeded 30 days
+      if (sessionStart) {
+        const startTime = parseInt(sessionStart);
+        if (now - startTime > MAX_SESSION_DURATION) {
+          console.warn('Session exceeded 30 days validity. Logging out.');
+          handleLogout();
+          setIsLoading(false);
+          return;
+        }
+      } else {
+        // Migration: set session start if missing
+        localStorage.setItem('session_start', now.toString());
+      }
+
+      // 2. Check if current session is still valid (based on expiry)
+      if (now < expiryTime) {
         setIsLoading(true);
         const parsedUser = JSON.parse(storedUser);
         setUser(parsedUser);
         setSessionExpiry(expiryTime);
+        lastActivityRef.current = now;
 
         // Fetch permissions
         roleService.getRolePermissions(parsedUser.role as UserRole).then(perms => {
@@ -105,19 +128,105 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }, [dispatch]);
 
-  // ✅ Monitor session expiry
-  useEffect(() => {
-    if (!sessionExpiry || typeof window === 'undefined') return;
+  // Use ref for last activity to avoid re-rendering/resetting effect on every interaction
+  const lastActivityRef = useRef<number>(Date.now());
 
-    const interval = setInterval(() => {
-      if (Date.now() >= sessionExpiry) {
-        alert('Your session has expired. Please login again.');
+  // ✅ Monitor session expiry and idle state
+  useEffect(() => {
+    if (!user || typeof window === 'undefined') return;
+
+    // Monitor absolute session expiry
+    const expiryInterval = setInterval(() => {
+      if (sessionExpiry && Date.now() >= sessionExpiry) {
+        console.warn('Session expired based on expiry time.');
         handleLogout();
       }
     }, 10000);
 
-    return () => clearInterval(interval);
-  }, [sessionExpiry]);
+    // Monitor idle state
+    const idleInterval = setInterval(() => {
+      if (!showTimeoutPrompt && Date.now() - lastActivityRef.current >= IDLE_TIMEOUT) {
+        setShowTimeoutPrompt(true);
+      }
+    }, 1000); // Check every second instead of 5s for more responsiveness
+
+    // Event listeners to reset idle timer
+    const resetTimer = () => {
+      lastActivityRef.current = Date.now();
+    };
+
+    window.addEventListener('mousemove', resetTimer);
+    window.addEventListener('keypress', resetTimer);
+    window.addEventListener('scroll', resetTimer);
+    window.addEventListener('click', resetTimer);
+
+    return () => {
+      clearInterval(expiryInterval);
+      clearInterval(idleInterval);
+      window.removeEventListener('mousemove', resetTimer);
+      window.removeEventListener('keypress', resetTimer);
+      window.removeEventListener('scroll', resetTimer);
+      window.removeEventListener('click', resetTimer);
+    };
+  }, [sessionExpiry, user, showTimeoutPrompt]); // Removed lastActivity dependency
+
+  const handleContinueSession = async () => {
+    setShowTimeoutPrompt(false);
+    lastActivityRef.current = Date.now();
+
+    try {
+      // Get current refresh token
+      const currentRefreshToken = localStorage.getItem('refresh_token');
+
+      if (!currentRefreshToken) {
+        console.error('No refresh token found. Logging out.');
+        handleLogout();
+        return;
+      }
+
+      // Call refresh token API
+      console.log('🔄 Refreshing session tokens...');
+      const response = await authService.refreshToken(currentRefreshToken);
+
+      if (response.success && response.data) {
+        // Update tokens in localStorage
+        localStorage.setItem('auth_token', response.data.access_token);
+        if (response.data.refresh_token) {
+          localStorage.setItem('refresh_token', response.data.refresh_token);
+        }
+
+        // Update session expiry time
+        const newExpiry = Date.now() + SESSION_DURATION;
+        setSessionExpiry(newExpiry);
+        localStorage.setItem('session_expiry', newExpiry.toString());
+
+        // Update Redux store with new tokens
+        if (user) {
+          dispatch(setAuth({
+            success: true,
+            message: 'Session refreshed',
+            status_code: 200,
+            data: {
+              Email: user.email,
+              access_token: response.data.access_token,
+              refresh_token: response.data.refresh_token || currentRefreshToken,
+              UserType: user.role, // role is already normalized
+              IsActive: user.status === 'ACTIVE',
+              token_type: 'Bearer'
+            }
+          }));
+        }
+
+        console.log('✅ Session refreshed successfully.');
+      } else {
+        console.warn('⚠️ Refresh token response not structured as expected. Continuing session with existing tokens.');
+      }
+    } catch (error: any) {
+      console.error('❌ Error refreshing session:', error);
+      // We catch the error so the user isn't logged out immediately if the backend fails, 
+      // allowing them to continue until the soft-fail or hard timeout.
+    }
+  };
 
   // Login
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
@@ -142,7 +251,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         status: response.data.IsActive ? 'ACTIVE' : 'INACTIVE',
       };
 
-      const expiry = Date.now() + SESSION_TIMEOUT;
+      // Absolute session limit
+      const expiry = Date.now() + SESSION_DURATION;
 
       if (typeof window !== 'undefined') {
         localStorage.setItem('auth_token', response.data.access_token);
@@ -151,6 +261,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         localStorage.setItem('auth_user', JSON.stringify(userData));
         localStorage.setItem('session_expiry', expiry.toString());
+        localStorage.setItem('session_start', Date.now().toString());
       }
 
       setUser(userData);
@@ -226,6 +337,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem('auth_token');
       localStorage.removeItem('refresh_token');
       localStorage.removeItem('session_expiry');
+      localStorage.removeItem('session_start');
 
       // Sync with Redux
       dispatch(clearAuth());
@@ -287,6 +399,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
+      <SessionTimeoutPrompt
+        isOpen={showTimeoutPrompt}
+        onContinue={handleContinueSession}
+        onLogout={handleLogout}
+      />
     </AuthContext.Provider>
   );
 }
