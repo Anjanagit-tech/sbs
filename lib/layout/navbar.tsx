@@ -10,16 +10,8 @@ import { useAuth } from '@/context/auth-context';
 
 export function Navbar() {
     const { user } = useAppSelector((state) => state.auth);
-    const { logout } = useAuth();
-    const [sessionExpiry, setSessionExpiry] = useState<number | null>(null);
+    const { logout, sessionExpiry } = useAuth();
     const [timeRemaining, setTimeRemaining] = useState<string>('');
-
-    useEffect(() => {
-        const expiry = localStorage.getItem('session_expiry');
-        if (expiry) {
-            setSessionExpiry(parseInt(expiry));
-        }
-    }, []);
 
     const handleLogout = async () => {
         await logout();

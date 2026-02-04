@@ -121,6 +121,7 @@ export default function UserEdit({ isOpen, onClose, onSave, user }: UserEditProp
                                 setFormData({ ...formData, fullName: e.target.value });
                                 setFormErrors({ ...formErrors, fullName: '' });
                             }}
+                            autoComplete="off"
                             className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.fullName
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
@@ -156,11 +157,12 @@ export default function UserEdit({ isOpen, onClose, onSave, user }: UserEditProp
                                     setFormErrors({ ...formErrors, phno: '' } as any);
                                 }
                             }}
+                            autoComplete="off"
                             className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${(formErrors as any).phno
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
-                            placeholder="+44 7000 000000"
+                            placeholder="00441234567890"
                         />
                         {(formErrors as any).phno && <p className="text-red-600 text-xs mt-1">{(formErrors as any).phno}</p>}
                     </div>

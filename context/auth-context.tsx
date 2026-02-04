@@ -49,7 +49,7 @@ const ROLE_HIERARCHY: Record<string, number> = {
 
 // Session timeout configurations
 // Session timeout configurations
-const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+const SESSION_DURATION = 30 * 60 * 1000; // 30 minutes
 const IDLE_TIMEOUT = 5 * 60 * 1000; // 5 minutes inactivity
 const MAX_SESSION_DURATION = 30 * 24 * 60 * 60 * 1000; // 30 days max lifespan
 

@@ -84,6 +84,7 @@ export function LoginForm() {
                             setEmail(e.target.value);
                             if (fieldErrors.email) setFieldErrors(prev => ({ ...prev, email: undefined }));
                         }}
+                        autoComplete="off"
                         placeholder="Enter your email"
                         className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors ${fieldErrors.email
                             ? 'border-red-300 focus:border-red-500'
@@ -109,6 +110,7 @@ export function LoginForm() {
                             setPassword(e.target.value);
                             if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: undefined }));
                         }}
+                        autoComplete="new-password"
                         placeholder="Enter your password"
                         className={`w-full pl-10 pr-12 py-3 border-2 rounded-lg focus:outline-none transition-colors ${fieldErrors.password
                             ? 'border-red-300 focus:border-red-500'

@@ -5,7 +5,8 @@ import { UserRole } from '@/context/auth-context';
 import { toast } from 'sonner';
 import { roleService, Role } from '@/lib/services/role.service';
 import { getRoleLabel } from '@/lib/utils/role-mapper';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Info } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/lib/ui/tooltip';
 
 interface UserAddProps {
     isOpen: boolean;
@@ -99,8 +100,11 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
         if (!formData.password) {
             errors.password = 'Password is required';
             isValid = false;
-        } else if (formData.password.length < 6) {
-            errors.password = 'Password must be at least 6 characters';
+        } else if (formData.password.length < 8) {
+            errors.password = 'Password must be at least 8 characters';
+            isValid = false;
+        } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/.test(formData.password)) {
+            errors.password = 'Password must include uppercase, lowercase, number, and special char';
             isValid = false;
         }
 
@@ -137,6 +141,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                                 setFormData({ ...formData, fullName: e.target.value });
                                 setFormErrors({ ...formErrors, fullName: '' });
                             }}
+                            autoComplete="off"
                             className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.fullName
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
@@ -153,6 +158,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                                 setFormData({ ...formData, email: e.target.value });
                                 setFormErrors({ ...formErrors, email: '' });
                             }}
+                            autoComplete="off"
                             className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.email
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
@@ -171,16 +177,38 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                                     setFormErrors({ ...formErrors, phno: '' } as any);
                                 }
                             }}
+                            autoComplete="off"
                             className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${(formErrors as any).phno
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
-                            placeholder="+44 7000 000000"
+                            placeholder="00441234567890"
                         />
                         {(formErrors as any).phno && <p className="text-red-600 text-xs mt-1">{(formErrors as any).phno}</p>}
                     </div>
                     <div>
-                        <label className="block text-sm font-semibold mb-2 text-gray-700">Password *</label>
+                        <div className="flex items-center gap-2 mb-2">
+                            <label className="block text-sm font-semibold text-gray-700">Password *</label>
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Info className="w-4 h-4 text-gray-400 hover:text-blue-500 cursor-help transition-colors" />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <div className="space-y-1 text-xs">
+                                            <p className="font-semibold">Password Requirements:</p>
+                                            <ul className="list-disc pl-3 space-y-0.5">
+                                                <li>At least 8 characters</li>
+                                                <li>One uppercase letter</li>
+                                                <li>One lowercase letter</li>
+                                                <li>One number</li>
+                                                <li>One special character (@$!%*?&)</li>
+                                            </ul>
+                                        </div>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        </div>
                         <div className="relative">
                             <input
                                 type={showPassword ? "text" : "password"}
@@ -189,10 +217,12 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                                     setFormData({ ...formData, password: e.target.value });
                                     setFormErrors({ ...formErrors, password: '' });
                                 }}
+                                autoComplete="new-password"
                                 className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all pr-12 ${formErrors.password
                                     ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                     : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                     }`}
+                                placeholder="Ex: Pass@12#"
                             />
                             <button
                                 type="button"

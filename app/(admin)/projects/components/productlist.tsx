@@ -12,7 +12,7 @@ import { ProductEdit } from './ProductEdit';
 import PaginationFooter from './PaginationFooter';
 
 // Convert backend Project to UI Project
-function convertToUIProject(project: Project): UIProject {
+function convertToUIProject(project: any): UIProject {
     return {
         id: project.id,
         projectNumber: project.ProjectCode,
@@ -23,32 +23,55 @@ function convertToUIProject(project: Project): UIProject {
         location: project.ProjectLocationCoordinates,
         address: project.ProjectAddress,
         siteInstaller: project.SiteAgentUserID,
-        subJobs: project.subjobs.map(sj => ({
-            id: sj.id,
-            subJobNumber: sj.SubJobNumber,
-            description: sj.SubJobDescription,
-            status: sj.SubJobStatus
-        })),
+        subJobs: ((project.subjobs || project.SubJobs || project.subJobs || []) as any[]).map((sj, index) => {
+            if (index === 0) console.log('Raw SubJob:', sj); // Debug log
+            return {
+                id: sj.id || sj.Id,
+                subJobNumber: sj.ProductCode || sj.productCode || sj.SubJobNumber || sj.subJobNumber || sj.sub_job_number || sj.Number || sj.number || sj.Code || sj.code || '',
+                description: sj.SubJobDescription || sj.subJobDescription || sj.description || sj.Description || '',
+                status: sj.SubJobStatus || sj.subJobStatus || sj.status || sj.Status || 'Open'
+            };
+        }),
         lastSynced: new Date(project.updated_at).toLocaleString()
     };
 }
 
+import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
+import {
+    setLoading,
+    setProjects,
+    setError,
+    setSelectedProjects,
+    toggleSelectProject,
+    setSearchTerm,
+    setFilterStatus,
+    setFilterDrawings,
+    setCurrentPage,
+    setItemsPerPage,
+} from '@/lib/store/features/project/projectSlice';
+
+// ... (keep convertToUIProject)
+
 export default function ProjectManagementPage() {
-    const [searchTerm, setSearchTerm] = useState('');
+    const dispatch = useAppDispatch();
+    const {
+        projects,
+        isLoading: loading,
+        filters,
+        pagination,
+        selectedProjects,
+    } = useAppSelector((state) => state.project);
+
+    const { searchTerm, filterStatus, filterDrawings } = filters;
+    const { currentPage, itemsPerPage } = pagination;
+
+    // Local UI state (modals etc can stay local)
     const [showModal, setShowModal] = useState(false);
     const [showBulkUpdate, setShowBulkUpdate] = useState(false);
     const [showViewModal, setShowViewModal] = useState(false);
     const [viewingProject, setViewingProject] = useState<UIProject | null>(null);
     const [editingProject, setEditingProject] = useState<UIProject | null>(null);
     const [expandedProject, setExpandedProject] = useState<string | null>(null);
-    const [selectedProjects, setSelectedProjects] = useState<string[]>([]);
-    const [filterStatus, setFilterStatus] = useState<string>('all');
-    const [filterDrawings, setFilterDrawings] = useState<string>('all');
-    const [loading, setLoading] = useState(true);
-
-    const [projects, setProjects] = useState<UIProject[]>([]);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(10);
 
     const [formData, setFormData] = useState({
         status: 'Live' as 'Live' | 'Closed',
@@ -63,16 +86,15 @@ export default function ProjectManagementPage() {
 
     const fetchProjects = async () => {
         try {
-            setLoading(true);
+            dispatch(setLoading(true));
             const backendProjects = await projectService.getProjects();
             console.log('backendProjects:', backendProjects);
             const uiProjects = backendProjects.data.map(convertToUIProject);
-            setProjects(uiProjects);
+            dispatch(setProjects(uiProjects));
         } catch (error) {
             console.error('Error fetching projects:', error);
             toast.error('Failed to load projects');
-        } finally {
-            setLoading(false);
+            dispatch(setError('Failed to load projects'));
         }
     };
 
@@ -88,10 +110,9 @@ export default function ProjectManagementPage() {
         return project.drawingsUploaded === filterDrawings;
     });
 
-    // Reset page when filters change
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [searchTerm, filterStatus, filterDrawings]);
+    // Reset page when filters change - handled in slice or here?
+    // Slice has reducers designed to reset page.
+    // So we don't need dedicated useEffect for page reset, the dispatchers do it.
 
     // Calculate pagination
     const paginatedProjects = filteredProjects.slice(
@@ -135,7 +156,7 @@ export default function ProjectManagementPage() {
             await projectService.updateProject(editingProject.id, updateData);
 
             // Update local state
-            setProjects(projects.map(p => p.id === editingProject.id
+            dispatch(setProjects(projects.map(p => p.id === editingProject.id
                 ? {
                     ...p,
                     status: formData.status,
@@ -143,7 +164,7 @@ export default function ProjectManagementPage() {
                     client: formData.client
                 }
                 : p
-            ));
+            )));
 
             setShowModal(false);
             toast.success('Project updated successfully');
@@ -154,11 +175,7 @@ export default function ProjectManagementPage() {
     };
 
     const handleToggleProject = (projectId: string) => {
-        if (selectedProjects.includes(projectId)) {
-            setSelectedProjects(selectedProjects.filter(id => id !== projectId));
-        } else {
-            setSelectedProjects([...selectedProjects, projectId]);
-        }
+        dispatch(toggleSelectProject(projectId));
     };
 
     const handleBulkUpdate = async () => {
@@ -171,13 +188,13 @@ export default function ProjectManagementPage() {
             );
 
             // Update local state
-            setProjects(projects.map(p =>
+            dispatch(setProjects(projects.map(p =>
                 selectedProjects.includes(p.id)
                     ? { ...p, drawingsUploaded: 'Yes' }
                     : p
-            ));
+            )));
 
-            setSelectedProjects([]);
+            dispatch(setSelectedProjects([]));
             setShowBulkUpdate(false);
             toast.success(`Updated ${selectedProjects.length} project(s)`);
         } catch (error) {
@@ -235,13 +252,13 @@ export default function ProjectManagementPage() {
                     <p className="text-gray-600">Manage projects synced from Smartsheet</p>
                 </div>
                 <div className="flex gap-2">
-                    <button
+                    {/* <button
                         onClick={() => setShowBulkUpdate(true)}
                         className="flex items-center gap-2 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                     >
                         <CheckSquare className="w-5 h-5" />
                         Bulk Update
-                    </button>
+                    </button> */}
 
                     <button
                         onClick={handleSync}
@@ -262,13 +279,14 @@ export default function ProjectManagementPage() {
             </div>
 
             {/* Filters */}
+            {/* Filters */}
             <ProductFilter
                 searchTerm={searchTerm}
-                onSearchChange={setSearchTerm}
+                onSearchChange={(value) => dispatch(setSearchTerm(value))}
                 filterStatus={filterStatus}
-                onFilterStatusChange={setFilterStatus}
+                onFilterStatusChange={(value) => dispatch(setFilterStatus(value))}
                 filterDrawings={filterDrawings}
-                onFilterDrawingsChange={setFilterDrawings}
+                onFilterDrawingsChange={(value) => dispatch(setFilterDrawings(value))}
             />
 
             {/* Projects List */}
@@ -284,8 +302,8 @@ export default function ProjectManagementPage() {
                     currentPage={currentPage}
                     itemsPerPage={itemsPerPage}
                     totalItems={filteredProjects.length}
-                    onPageChange={setCurrentPage}
-                    onItemsPerPageChange={setItemsPerPage}
+                    onPageChange={(page) => dispatch(setCurrentPage(page))}
+                    onItemsPerPageChange={(limit) => dispatch(setItemsPerPage(limit))}
                 />
             </div>
 
@@ -347,7 +365,7 @@ export default function ProjectManagementPage() {
                             <button
                                 onClick={() => {
                                     setShowBulkUpdate(false);
-                                    setSelectedProjects([]);
+                                    dispatch(setSelectedProjects([]));
                                 }}
                                 className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                             >
