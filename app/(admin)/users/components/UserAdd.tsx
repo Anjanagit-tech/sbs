@@ -7,6 +7,9 @@ import { roleService, Role } from '@/lib/services/role.service';
 import { getRoleLabel } from '@/lib/utils/role-mapper';
 import { Eye, EyeOff, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/lib/ui/tooltip';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { userAddSchema } from '@/lib/validation/user.schema';
 
 interface UserAddProps {
     isOpen: boolean;
@@ -17,52 +20,49 @@ interface UserAddProps {
 export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
     const [roles, setRoles] = useState<Role[]>([]);
     const [showPassword, setShowPassword] = useState(false);
-    const [formData, setFormData] = useState({
-        fullName: '',
-        email: '',
-        password: '',
-        phno: '',
-        role: '', // Will store Role ID
-        status: 'ACTIVE' as 'ACTIVE' | 'INACTIVE' | 'PENDING',
-    });
 
-    const [formErrors, setFormErrors] = useState({
-        fullName: '',
-        email: '',
-        password: '',
-        role: '',
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors },
+        setValue,
+        watch,
+    } = useForm({
+        resolver: zodResolver(userAddSchema),
+        defaultValues: {
+            fullName: "",
+            email: "",
+            password: "",
+            phno: "",
+            role: "",
+            status: "ACTIVE" as const,
+        },
     });
 
     useEffect(() => {
         if (isOpen) {
-            // Reset form data when opening
-            setFormData({
-                fullName: '',
-                email: '',
-                password: '',
-                phno: '',
-                role: roles.length > 0 ? roles[0].id : '',
-                status: 'ACTIVE',
-            });
-            setFormErrors({
-                fullName: '',
-                email: '',
-                password: '',
-                role: '',
-            });
             fetchRoles();
+            reset({
+                fullName: "",
+                email: "",
+                password: "",
+                phno: "",
+                role: "",
+                status: "ACTIVE",
+            });
         }
-    }, [isOpen]);
+    }, [isOpen, reset]);
 
     const fetchRoles = async () => {
         try {
             const fetchedRoles = await roleService.getRoles();
-            console.log('Fetched Roles:', fetchedRoles);
-
             setRoles(fetchedRoles);
-            // Set default role if available and not set
-            if (fetchedRoles.length > 0 && !formData.role) {
-                setFormData(prev => ({ ...prev, role: fetchedRoles[0].id }));
+            if (fetchedRoles.length > 0) {
+                const currentRole = watch("role");
+                if (!currentRole) {
+                    setValue("role", fetchedRoles[0].id);
+                }
             }
         } catch (error) {
             console.error('Failed to fetch roles:', error);
@@ -72,57 +72,8 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
 
     if (!isOpen) return null;
 
-    const validateForm = () => {
-        const errors = { fullName: '', email: '', password: '', role: '', phno: '' };
-        let isValid = true;
-
-        if (!formData.fullName.trim()) {
-            errors.fullName = 'Name is required';
-            isValid = false;
-        } else if (formData.fullName.trim().length < 2) {
-            errors.fullName = 'Name must be at least 2 characters';
-            isValid = false;
-        }
-
-        if (!formData.email.trim()) {
-            errors.email = 'Email is required';
-            isValid = false;
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-            errors.email = 'Invalid email format';
-            isValid = false;
-        }
-
-        if (formData.phno && !/^[\d\s+()-]+$/.test(formData.phno)) {
-            errors.phno = 'Invalid phone number format';
-            isValid = false;
-        }
-
-        if (!formData.password) {
-            errors.password = 'Password is required';
-            isValid = false;
-        } else if (formData.password.length < 8) {
-            errors.password = 'Password must be at least 8 characters';
-            isValid = false;
-        } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/.test(formData.password)) {
-            errors.password = 'Password must include uppercase, lowercase, number, and special char';
-            isValid = false;
-        }
-
-        if (!formData.role) {
-            errors.role = 'Role is required';
-            isValid = false;
-        }
-
-        setFormErrors(errors as any);
-        return isValid;
-    };
-
-    const handleSave = async () => {
-        if (!validateForm()) {
-            toast.error('Please fix the form errors');
-            return;
-        }
-        await onSave(formData);
+    const onSubmit = async (data: any) => {
+        await onSave(data);
     };
 
     return (
@@ -131,60 +82,46 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                 <h2 className="text-2xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-blue-700 bg-clip-text text-transparent">
                     Add New User
                 </h2>
-                <div className="space-y-5">
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                     <div>
                         <label className="block text-sm font-semibold mb-2 text-gray-700">Full Name *</label>
                         <input
                             type="text"
-                            value={formData.fullName}
-                            onChange={(e) => {
-                                setFormData({ ...formData, fullName: e.target.value });
-                                setFormErrors({ ...formErrors, fullName: '' });
-                            }}
+                            {...register("fullName")}
                             autoComplete="off"
-                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.fullName
+                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${errors.fullName
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
                         />
-                        {formErrors.fullName && <p className="text-red-600 text-xs mt-1">{formErrors.fullName}</p>}
+                        {errors.fullName?.message && <p className="text-red-600 text-xs mt-1">{errors.fullName.message as string}</p>}
                     </div>
                     <div>
                         <label className="block text-sm font-semibold mb-2 text-gray-700">Email *</label>
                         <input
                             type="email"
-                            value={formData.email}
-                            onChange={(e) => {
-                                setFormData({ ...formData, email: e.target.value });
-                                setFormErrors({ ...formErrors, email: '' });
-                            }}
+                            {...register("email")}
                             autoComplete="off"
-                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.email
+                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${errors.email
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
                         />
-                        {formErrors.email && <p className="text-red-600 text-xs mt-1">{formErrors.email}</p>}
+                        {errors.email?.message && <p className="text-red-600 text-xs mt-1">{errors.email.message as string}</p>}
                     </div>
                     <div>
-                        <label className="block text-sm font-semibold mb-2 text-gray-700">Phone Number</label>
+                        <label className="block text-sm font-semibold mb-2 text-gray-700">Phone Number *</label>
                         <input
                             type="tel"
-                            value={formData.phno}
-                            onChange={(e) => {
-                                setFormData({ ...formData, phno: e.target.value });
-                                if (formErrors.hasOwnProperty('phno')) {
-                                    setFormErrors({ ...formErrors, phno: '' } as any);
-                                }
-                            }}
+                            {...register("phno")}
                             autoComplete="off"
-                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${(formErrors as any).phno
+                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${errors.phno
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
                             placeholder="00441234567890"
                         />
-                        {(formErrors as any).phno && <p className="text-red-600 text-xs mt-1">{(formErrors as any).phno}</p>}
+                        {errors.phno?.message && <p className="text-red-600 text-xs mt-1">{errors.phno.message as string}</p>}
                     </div>
                     <div>
                         <div className="flex items-center gap-2 mb-2">
@@ -212,13 +149,9 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                         <div className="relative">
                             <input
                                 type={showPassword ? "text" : "password"}
-                                value={formData.password}
-                                onChange={(e) => {
-                                    setFormData({ ...formData, password: e.target.value });
-                                    setFormErrors({ ...formErrors, password: '' });
-                                }}
+                                {...register("password")}
                                 autoComplete="new-password"
-                                className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all pr-12 ${formErrors.password
+                                className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all pr-12 ${errors.password
                                     ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                     : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                     }`}
@@ -232,17 +165,13 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                             </button>
                         </div>
-                        {formErrors.password && <p className="text-red-600 text-xs mt-1">{formErrors.password}</p>}
+                        {errors.password?.message && <p className="text-red-600 text-xs mt-1">{errors.password.message as string}</p>}
                     </div>
                     <div>
                         <label className="block text-sm font-semibold mb-2 text-gray-700">Role *</label>
                         <select
-                            value={formData.role}
-                            onChange={(e) => {
-                                setFormData({ ...formData, role: e.target.value });
-                                setFormErrors({ ...formErrors, role: '' });
-                            }}
-                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.role
+                            {...register("role")}
+                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${errors.role
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
@@ -252,9 +181,9 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                                 <option key={role.id} value={role.id}>
                                     {getRoleLabel(role.name)}
                                 </option>
-                            ))}_NEWLINE_MARKER_
+                            ))}
                         </select>
-                        {formErrors.role && <p className="text-red-600 text-xs mt-1">{formErrors.role}</p>}
+                        {errors.role?.message && <p className="text-red-600 text-xs mt-1">{errors.role.message as string}</p>}
                     </div>
                     <div>
                         <label className="block text-sm font-semibold mb-2 text-gray-700">Status</label>
@@ -268,19 +197,20 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
 
                     <div className="flex gap-3 pt-4">
                         <button
-                            onClick={handleSave}
+                            type="submit"
                             className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 font-semibold"
                         >
                             Save
                         </button>
                         <button
+                            type="button"
                             onClick={onClose}
                             className="flex-1 px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all font-semibold"
                         >
                             Cancel
                         </button>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
     );

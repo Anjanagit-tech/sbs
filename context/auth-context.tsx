@@ -18,6 +18,7 @@ export interface User {
   email: string;
   phno: string | null;
   role: UserRole;
+  userType?: string;
   status: 'ACTIVE' | 'INACTIVE' | 'PENDING';
   lastLoginAt?: string;
   createdDate?: string;
@@ -51,6 +52,7 @@ const ROLE_HIERARCHY: Record<string, number> = {
 // Session timeout configurations
 const SESSION_DURATION = 30 * 60 * 1000; // 30 minutes
 const IDLE_TIMEOUT = 5 * 60 * 1000; // 5 minutes inactivity
+const WARNING_BUFFER = 60 * 1000; // 1 minute warning before expiry
 const MAX_SESSION_DURATION = 30 * 24 * 60 * 60 * 1000; // 30 days max lifespan
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -137,11 +139,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Monitor absolute session expiry
     const expiryInterval = setInterval(() => {
-      if (sessionExpiry && Date.now() >= sessionExpiry) {
-        console.warn('Session expired based on expiry time.');
-        handleLogout();
+      const now = Date.now();
+      if (sessionExpiry) {
+        // Check if we are within the warning buffer window
+        if (now >= sessionExpiry - WARNING_BUFFER && now < sessionExpiry && !showTimeoutPrompt) {
+          setShowTimeoutPrompt(true);
+        }
+        // Strict expiry check
+        else if (now >= sessionExpiry) {
+          console.warn('Session expired based on expiry time.');
+          handleLogout();
+        }
       }
-    }, 10000);
+    }, 1000); // Check every second for precision
 
     // Monitor idle state
     const idleInterval = setInterval(() => {
@@ -239,7 +249,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       // Normalize role using the mapper
-      const normalizedRole = getRoleLabel(response.data.UserType) as UserRole;
+      // Check for specific role fields, prioritizing strict role names over generic user types
+      let rawRole =
+        (response.data as any).Role ||
+        (response.data as any).RoleName ||
+        (response.data as any).role ||
+        (response.data as any).user_role ||
+        response.data.UserType;
+
+      // 1. Check for Role ID and resolve to name if possible
+      const roleId = (response.data as any).RoleID || (response.data as any).RoleId || (response.data as any).role_id;
+
+      if (roleId) {
+        try {
+          const allRoles = await roleService.getRoles();
+          const matchingRole = allRoles.find(r => r.id === roleId.toString() || r.id === roleId);
+          if (matchingRole) {
+            console.log(`Resolved Role ID ${roleId} to ${matchingRole.name}`);
+            rawRole = matchingRole.name;
+          }
+        } catch (err) {
+          console.error('Failed to resolve role ID:', err);
+        }
+      }
+
+      // 2. Secondary check: If role is still generic 'USER' or similar, attempt to fetch user details
+      if ((!rawRole || rawRole.toUpperCase() === 'USER') && response.data.Email) {
+        try {
+          // Import userService dynamically to avoid circular dependencies
+          const { userService } = await import('@/lib/services/user.service');
+          const userList = await userService.getUsers({ search: response.data.Email });
+
+          if (userList.data && userList.data.length > 0) {
+            // Try to match exact email
+            const foundUser = userList.data.find(u => u.email === response.data.Email);
+            if (foundUser) {
+              console.log('Fetched full user details:', foundUser);
+              // Check if foundUser has role
+              if (foundUser.role) {
+                rawRole = foundUser.role;
+              } else if (foundUser.roles && foundUser.roles.length > 0) {
+                rawRole = foundUser.roles[0].name;
+              }
+            }
+          }
+        } catch (fetchErr) {
+          console.error('Failed to fetch user details for role resolution:', fetchErr);
+        }
+      }
+
+      const normalizedRole = getRoleLabel(rawRole) as UserRole;
 
       // Map API response to User
       const userData: User = {
@@ -248,6 +307,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: response.data.Email,
         phno: null,
         role: normalizedRole,
+        userType: response.data.UserType || 'USER', // Capture generic user type
         status: response.data.IsActive ? 'ACTIVE' : 'INACTIVE',
       };
 
@@ -279,7 +339,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       // Sync with Redux
-      dispatch(setAuth(response));
+      // Sync with Redux
+      // Inject the resolved role name back into the data so the reducer picks it up
+      const reduxPayload = {
+        ...response,
+        data: {
+          ...response.data,
+          RoleName: normalizedRole // Inject resolved role
+        }
+      };
+      dispatch(setAuth(reduxPayload));
 
       return { success: true };
     } catch (error) {

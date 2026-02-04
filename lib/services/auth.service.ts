@@ -19,6 +19,7 @@ export const authService = {
 
             // Store tokens in localStorage
             if (response.data.success && response.data.data) {
+                console.log('Login Response Data:', response.data.data); // Debugging role field
                 localStorage.setItem('auth_token', response.data.data.access_token);
                 localStorage.setItem('refresh_token', response.data.data.refresh_token);
             }

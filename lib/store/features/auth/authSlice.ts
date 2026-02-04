@@ -32,12 +32,21 @@ const authSlice = createSlice({
             const { data } = action.payload;
 
             // Create user object from login response data
+            // Create user object from login response data
+            // Check for specific role fields, prioritizing strict role names over generic user types
+            const rawRole =
+                (data as any).Role ||
+                (data as any).RoleName ||
+                (data as any).role ||
+                (data as any).user_role ||
+                data.UserType;
+
             state.user = {
                 id: data.Email,
                 email: data.Email,
                 fullName: data.Email.split('@')[0],
                 userType: data.UserType,
-                role: data.UserType,
+                role: rawRole,
                 isActive: data.IsActive,
             };
             state.accessToken = data.access_token;

@@ -86,7 +86,7 @@ export function Navbar() {
 
                         {/* Role Badge */}
                         <div className={`px-3 py-1.5 rounded-full border-2 text-sm font-medium ${getRoleBadgeColor(user?.role || '')}`}>
-                            {user?.role}
+                            {user?.role ? user.role.toUpperCase() : ''}
                         </div>
 
                         {/* Logout Button */}
@@ -103,7 +103,7 @@ export function Navbar() {
                     <div className="flex md:hidden items-center gap-2">
                         {/* Role Badge */}
                         <div className={`px-2 py-1 rounded-full border-2 text-xs font-medium ${getRoleBadgeColor(user?.role || '')}`}>
-                            {user?.role}
+                            {user?.role ? user.role.toUpperCase() : ''}
                         </div>
 
                         {/* Logout Button */}
