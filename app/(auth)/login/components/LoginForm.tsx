@@ -68,7 +68,7 @@ export function LoginForm() {
                         {...register("email")}
                         autoComplete="off"
                         placeholder="Enter your email"
-                        className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors ${errors.email
+                        className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors text-gray-700 ${errors.email
                             ? 'border-red-300 focus:border-red-500'
                             : 'border-gray-300 focus:border-blue-500'
                             }`}
@@ -90,7 +90,7 @@ export function LoginForm() {
                         {...register("password")}
                         autoComplete="new-password"
                         placeholder="Enter your password"
-                        className={`w-full pl-10 pr-12 py-3 border-2 rounded-lg focus:outline-none transition-colors ${errors.password
+                        className={`w-full pl-10 pr-12 py-3 border-2 rounded-lg focus:outline-none transition-colors text-gray-700 ${errors.password
                             ? 'border-red-300 focus:border-red-500'
                             : 'border-gray-300 focus:border-blue-500'
                             }`}
