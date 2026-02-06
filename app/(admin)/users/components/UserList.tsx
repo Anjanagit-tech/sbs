@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmationDialog } from '@/lib/ui/confirmation-dialog';
 import { userService } from '@/lib/services/user.service';
+import { formatDate } from '@/lib/utils/date-utils';
 import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
 import {
     setUsers,
@@ -139,8 +140,8 @@ export default function UserList() {
                 user.email,
                 user.role,
                 user.status,
-                user.lastLoginAt,
-                user.createdDate
+                formatDate(user.lastLoginAt),
+                formatDate(user.createdDate)
             ])
         ].map(row => row.join(',')).join('\n');
 

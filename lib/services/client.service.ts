@@ -4,21 +4,22 @@ import { API_CONFIG } from '../api-config';
 export interface Client {
     id: string;
     name: string;
-    email: string;
-    phone: string;
-    company: string;
+    type: 'Individual' | 'Company';
     address: string;
+    contactPerson: string;
+    mobile: string;
+    email: string;
     status: 'Active' | 'Inactive';
     createdDate: string;
-    lastUpdated: string;
 }
 
 export interface CreateClientRequest {
     name: string;
-    email: string;
-    phone: string;
-    company: string;
+    type: 'Individual' | 'Company';
     address: string;
+    contactPerson: string;
+    mobile: string;
+    email: string;
     status: 'Active' | 'Inactive';
 }
 
@@ -36,7 +37,7 @@ export interface ClientListParams {
 }
 
 export interface ClientListResponse {
-    clients: Client[];
+    data: Client[];
     total: number;
     page: number;
     limit: number;
@@ -49,11 +50,44 @@ export const clientService = {
      */
     async getClients(params: ClientListParams = {}): Promise<ClientListResponse> {
         try {
-            const response = await apiClient.get<ClientListResponse>(
+            const apiParams = {
+                page: params.page,
+                limit: params.limit,
+                search: params.search,
+                status: params.status,
+            };
+
+            const response = await apiClient.get<any>(
                 API_CONFIG.ENDPOINTS.CLIENTS.BASE,
-                { params }
+                { params: apiParams }
             );
-            return response.data;
+
+            // Handle potential variations in API response structure
+            const responseData = response?.data;
+            const clientData = responseData?.data || (Array.isArray(responseData) ? responseData : []);
+
+            // Map API response to frontend Client model
+            const mappedClients = clientData.map((client: any) => ({
+                ...client,
+                // Ensure proper field mapping for API-specific fields
+                id: client.id || client.Id || String(Date.now()),
+                name: client.name || client.Name || '',
+                type: client.type || client.Type || 'Company',
+                address: client.address || client.Address || '',
+                contactPerson: client.contactPerson || client.ContactPerson || client.contact_person || '',
+                mobile: client.mobile || client.Mobile || client.phone || client.Phone || '',
+                email: client.email || client.Email || '',
+                status: client.status || client.Status || 'Active',
+                createdDate: client.createdDate || client.created_at || client.CreatedAt || new Date().toISOString(),
+            }));
+
+            return {
+                data: mappedClients,
+                total: responseData?.total_record || responseData?.total || 0,
+                page: responseData?.page || 1,
+                limit: responseData?.limit || 10,
+                totalPages: responseData?.total_page || responseData?.totalPages || 1
+            };
         } catch (error) {
             throw new Error(handleApiError(error));
         }

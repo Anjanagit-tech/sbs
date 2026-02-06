@@ -77,8 +77,8 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
     };
 
     return (
-        <div className="fixed inset-0 bg-white/30 backdrop-blur-xl flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl transform transition-all">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl transform transition-all max-h-[90vh] overflow-y-auto">
                 <h2 className="text-2xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-blue-700 bg-clip-text text-transparent">
                     Add New User
                 </h2>

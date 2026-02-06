@@ -67,6 +67,7 @@ export function LoginForm() {
                         type="email"
                         {...register("email")}
                         autoComplete="off"
+                        autoFocus
                         placeholder="Enter your email"
                         className={`w-full pl-10 pr-4 py-3 border-2 rounded-lg focus:outline-none transition-colors text-gray-700 ${errors.email
                             ? 'border-red-300 focus:border-red-500'

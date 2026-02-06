@@ -24,19 +24,17 @@ export function ConfirmationDialog({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[60] backdrop-blur-sm">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-[60]">
       <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
         <div className="flex items-start gap-4 mb-4">
-          <div className={`p-3 rounded-full ${
-            confirmVariant === 'danger' 
-              ? 'bg-red-100' 
+          <div className={`p-3 rounded-full ${confirmVariant === 'danger'
+              ? 'bg-red-100'
               : 'bg-blue-100'
-          }`}>
-            <AlertTriangle className={`w-6 h-6 ${
-              confirmVariant === 'danger' 
-                ? 'text-red-600' 
+            }`}>
+            <AlertTriangle className={`w-6 h-6 ${confirmVariant === 'danger'
+                ? 'text-red-600'
                 : 'text-blue-600'
-            }`} />
+              }`} />
           </div>
           <div className="flex-1">
             <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
@@ -55,11 +53,10 @@ export function ConfirmationDialog({
           <button
             onClick={onConfirm}
             disabled={isLoading}
-            className={`flex-1 px-4 py-3 rounded-xl text-white font-semibold transition-all disabled:opacity-50 ${
-              confirmVariant === 'danger'
+            className={`flex-1 px-4 py-3 rounded-xl text-white font-semibold transition-all disabled:opacity-50 ${confirmVariant === 'danger'
                 ? 'bg-gradient-to-r from-red-600 to-red-700 hover:shadow-lg hover:scale-105'
                 : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:shadow-lg hover:scale-105'
-            }`}
+              }`}
           >
             {isLoading ? 'Processing...' : confirmText}
           </button>
