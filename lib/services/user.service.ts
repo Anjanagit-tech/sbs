@@ -80,7 +80,9 @@ export const userService = {
             );
 
             // Handle potential variations in API response structure
-            const userData = response.data.data || (Array.isArray(response.data) ? response.data : []);
+            // Use optional chaining to safely handle missing data or non-standard responses
+            const responseData = response?.data;
+            const userData = responseData?.data || (Array.isArray(responseData) ? responseData : []);
 
             // Map API response to frontend User model
             const mappedUsers = userData.map((user: any) => ({
@@ -94,10 +96,10 @@ export const userService = {
 
             return {
                 data: mappedUsers,
-                total: response.data.total_record || 0,
-                page: response.data.page || 1,
-                limit: response.data.limit || 10,
-                totalPages: response.data.total_page || 1
+                total: responseData?.total_record || responseData?.total || 0,
+                page: responseData?.page || 1,
+                limit: responseData?.limit || 10,
+                totalPages: responseData?.total_page || responseData?.totalPages || 1
             };
         } catch (error) {
             // Silently handle 403 Forbidden - useful for optional background checks
