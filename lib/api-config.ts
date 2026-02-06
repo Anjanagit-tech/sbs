@@ -21,6 +21,7 @@ export const API_CONFIG = {
         // User Management
         USERS: {
             BASE: '/users',
+            PROFILE: '/users/profile',
             BY_ID: (id: string) => `/users/${id}`,
             BULK_DELETE: '/users/bulk-delete',
             EXPORT: '/users/export',

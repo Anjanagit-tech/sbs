@@ -167,4 +167,17 @@ export const authService = {
             throw new Error(handleApiError(error));
         }
     },
+
+    /**
+     * Get current user profile from API
+     */
+    async getProfile(): Promise<any> {
+        try {
+            const response = await apiClient.get<any>(API_CONFIG.ENDPOINTS.USERS.PROFILE);
+            return response.data;
+        } catch (error) {
+            console.error('Error fetching profile:', error);
+            throw new Error(handleApiError(error));
+        }
+    },
 };

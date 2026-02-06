@@ -87,8 +87,8 @@ export const userService = {
             // Map API response to frontend User model
             const mappedUsers = userData.map((user: any) => ({
                 ...user,
-                // Map role from roles array or userType
-                role: user.roles?.[0]?.name || user.userType || 'User',
+                // Map role from roles array or userType (supporting various casing)
+                role: user.roles?.[0]?.name || user.Roles?.[0]?.name || user.userType || user.UserType || user.role || 'User',
                 // Ensure lastLoginAt is mapped to what the table expects or kept as is
                 lastLoginAt: user.lastLoginAt || user.lastLogin || user.last_login_at || user.last_login || user.LastLoginAt || '-',
                 createdDate: user.createdDate || user.created_at || user.CreatedAt || new Date().toISOString()

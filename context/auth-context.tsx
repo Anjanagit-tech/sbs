@@ -250,24 +250,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         DeviceType: 'WEB'
       });
 
-      // Normalize role using the mapper
-      // Check for specific role fields, prioritizing strict role names over generic user types
+      const body = (response as any);
+      const data = (response.data as any) || {};
+
+      console.log('--- LOGIN DEBUG START ---');
+      console.log('Raw API response body:', body);
+      console.log('Raw API response data payload:', data);
+
+      // Robust multi-level detection
+      const rolesArray = (data.roles || data.Roles || body.roles || body.Roles || []);
+      const detectedRoleFromList = rolesArray.length > 0 ? rolesArray[0].name : null;
+
       let rawRole =
-        (response.data as any).Role ||
-        (response.data as any).RoleName ||
-        (response.data as any).role ||
-        (response.data as any).user_role ||
-        response.data.UserType;
+        detectedRoleFromList ||
+        data.Role || data.RoleName || data.role || data.user_role || data.userType || data.UserType ||
+        body.Role || body.RoleName || body.role || body.user_role || body.userType || body.UserType ||
+        (data.user?.userType) || (data.user?.role) || (body.user?.userType) || (body.user?.role) ||
+        'User';
+
+      console.log('Initial detected rawRole:', rawRole);
 
       // 1. Check for Role ID and resolve to name if possible
-      const roleId = (response.data as any).RoleID || (response.data as any).RoleId || (response.data as any).role_id;
+      const roleId = data.RoleID || data.RoleId || data.role_id || body.RoleID || body.RoleId || body.role_id;
+      console.log('Detected Role ID:', roleId);
 
       if (roleId) {
         try {
           const allRoles = await roleService.getRoles();
           const matchingRole = allRoles.find(r => r.id === roleId.toString() || r.id === roleId);
           if (matchingRole) {
-            console.log(`Resolved Role ID ${roleId} to ${matchingRole.name}`);
+            console.log(`Resolved Role ID ${roleId} to:`, matchingRole.name);
             rawRole = matchingRole.name;
           }
         } catch (err) {
@@ -275,54 +287,66 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
 
-      // 2. Secondary check: If role is still generic 'USER' or similar, attempt to fetch user details
+      // 2. Fetch full user profile for accurate role and full name
+      // This matches the "User List" role as it uses the same backend data structure
+      let profileData: any = null;
+      try {
+        const profileResponse = await authService.getProfile();
+        profileData = profileResponse?.data || profileResponse;
+      } catch (profErr) {
+        console.warn('Silent failure fetching profile for header sync:', profErr);
+      }
+
+      // 3. Robust Name Detection
       let detectedFullName =
+        profileData?.fullName ||
+        profileData?.FullName ||
+        profileData?.Name ||
+        profileData?.name ||
         (response.data as any).FullName ||
         (response.data as any).fullName ||
         (response.data as any).Name ||
         (response.data as any).name ||
         response.data.Email.split('@')[0];
 
-      if ((!rawRole || rawRole.toUpperCase() === 'USER') && response.data.Email) {
+      // 4. Multi-level Role Detection (syncing with what the user sees in lists)
+      const profileRoles = profileData?.roles || profileData?.Roles || [];
+      const profileUserType = profileData?.userType || profileData?.UserType;
+
+      let finalRawRole =
+        (profileRoles.length > 0 ? profileRoles[0].name : null) ||
+        profileUserType ||
+        rawRole || // from step 1
+        'User';
+
+      // Fallback: If still "User", try one last search in user list (if permitted)
+      if (finalRawRole.toUpperCase() === 'USER' && response.data.Email) {
         try {
-          // Import userService dynamically to avoid circular dependencies
           const { userService } = await import('@/lib/services/user.service');
           const userList = await userService.getUsers({ search: response.data.Email });
-
           if (userList.data && userList.data.length > 0) {
-            // Try to match exact email
             const foundUser = userList.data.find(u => u.email === response.data.Email);
             if (foundUser) {
-              console.log('Fetched full user details:', foundUser);
-              // Check if foundUser has role
-              if (foundUser.role) {
-                rawRole = foundUser.role;
-              } else if (foundUser.roles && foundUser.roles.length > 0) {
-                rawRole = foundUser.roles[0].name;
-              }
-
-              if (foundUser.fullName) {
-                detectedFullName = foundUser.fullName;
-              }
+              finalRawRole = foundUser.role || finalRawRole;
+              detectedFullName = foundUser.fullName || detectedFullName;
             }
           }
-        } catch (fetchErr) {
-          console.warn('Gracefully handled permission/fetch error during role resolution:', fetchErr);
-          // Don't throw - we still want to log the user in with fallback details
+        } catch (listErr) {
+          // Ignore - we tried our best
         }
       }
 
-      const normalizedRole = getRoleLabel(rawRole) as UserRole;
+      const normalizedRole = getRoleLabel(finalRawRole) as UserRole;
 
-      // Map API response to User
+      // Map API response to User object used by the app
       const userData: User = {
-        id: response.data.Email,
+        id: profileData?.id || response.data.Email,
         fullName: detectedFullName,
         email: response.data.Email,
-        phno: (response.data as any).phno || null,
+        phno: profileData?.phno || (response.data as any).phno || null,
         role: normalizedRole,
-        userType: rawRole || response.data.UserType || 'USER', // Use refined role if available
-        status: response.data.IsActive ? 'ACTIVE' : 'INACTIVE',
+        userType: finalRawRole,
+        status: (profileData?.status || (response.data.IsActive ? 'ACTIVE' : 'INACTIVE')) as any,
       };
 
       // Absolute session limit
