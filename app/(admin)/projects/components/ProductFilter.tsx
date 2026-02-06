@@ -29,7 +29,8 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
                         value={searchTerm}
                         onChange={(e) => onSearchChange(e.target.value)}
                         placeholder="Search projects by name, number, or client..."
-                        className="w-full pl-10 pr-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 custom-input-style"
+
+                        className="w-full pl-10 pr-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"
                     />
                 </div>
             </div>
@@ -38,11 +39,12 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
             <div className="bg-white rounded-lg border-2 border-gray-200 p-4">
                 <div className="flex items-center gap-4">
                     <div>
-                        <label className="block text-sm mb-2">Status</label>
+                        <label className="block text-sm mb-2 text-black">Status</label>
                         <select
                             value={filterStatus}
                             onChange={(e) => onFilterStatusChange(e.target.value)}
-                            className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 custom-input-style"
+
+                            className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"
                         >
                             <option value="all">All</option>
                             <option value="Live">Live</option>
@@ -50,11 +52,12 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
                         </select>
                     </div>
                     <div>
-                        <label className="block text-sm mb-2">Drawings Uploaded</label>
+                        <label className="block text-sm mb-2 text-black">Drawings Uploaded</label>
                         <select
                             value={filterDrawings}
                             onChange={(e) => onFilterDrawingsChange(e.target.value)}
-                            className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 custom-input-style"
+
+                            className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"
                         >
                             <option value="all">All</option>
                             <option value="Yes">Yes</option>

@@ -149,7 +149,7 @@ export default function AuditTrailPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl md:text-3xl mb-2">Audit Trail</h1>
+                    <h1 className="text-2xl md:text-3xl mb-2 text-black">Audit Trail</h1>
                     <p className="text-gray-600">Track all user actions and system events</p>
                 </div>
                 <button
@@ -171,7 +171,7 @@ export default function AuditTrailPage() {
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder="Search by email, action, or details..."
-                            className="w-full pl-10 pr-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                            className="w-full pl-10 pr-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"
                         />
                     </div>
                     <div className="flex items-center gap-2">
@@ -179,7 +179,7 @@ export default function AuditTrailPage() {
                         <select
                             value={filterAction}
                             onChange={(e) => setFilterAction(e.target.value)}
-                            className="px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                            className="px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"
                         >
                             <option value="all">All Actions</option>
                             <option value="LOGIN">Login Events</option>
@@ -194,7 +194,7 @@ export default function AuditTrailPage() {
                         <select
                             value={filterUser}
                             onChange={(e) => setFilterUser(e.target.value)}
-                            className="px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                            className="px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"
                         >
                             <option value="all">All Users</option>
                             <option value="admin@sbs.com">Admin</option>
@@ -212,14 +212,14 @@ export default function AuditTrailPage() {
                             type="date"
                             value={dateFrom}
                             onChange={(e) => setDateFrom(e.target.value)}
-                            className="px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                            className="px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"
                         />
                         <span className="text-gray-500">to</span>
                         <input
                             type="date"
                             value={dateTo}
                             onChange={(e) => setDateTo(e.target.value)}
-                            className="px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                            className="px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"
                         />
                     </div>
                     <div className="flex items-center gap-2">
@@ -241,7 +241,7 @@ export default function AuditTrailPage() {
             <div className="bg-white rounded-lg border-2 border-gray-200 overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full">
-                        <thead className="bg-gray-50 border-b-2 border-gray-200">
+                        <thead className="bg-gray-50 border-b-2 border-gray-200 text-black">
                             <tr>
                                 <th className="px-4 py-3 text-left text-sm font-medium">Timestamp</th>
                                 <th className="px-4 py-3 text-left text-sm font-medium">User Email</th>
@@ -259,7 +259,7 @@ export default function AuditTrailPage() {
                                 </tr>
                             ) : (
                                 filteredLogs.map((log, index) => (
-                                    <tr key={index} className="hover:bg-gray-50">
+                                    <tr key={index} className="hover:bg-gray-50 text-black">
                                         <td className="px-4 py-3 text-sm font-mono">{log.timestamp}</td>
                                         <td className="px-4 py-3 text-sm">{log.email}</td>
                                         <td className="px-4 py-3 text-sm">{getActionBadge(log.action)}</td>
@@ -277,7 +277,7 @@ export default function AuditTrailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-white rounded-lg border-2 border-gray-200 p-4">
                     <p className="text-sm text-gray-600">Total Events</p>
-                    <p className="text-2xl mt-1">{logs.length}</p>
+                    <p className="text-2xl mt-1 text-black">{logs.length}</p>
                 </div>
                 <div className="bg-white rounded-lg border-2 border-gray-200 p-4">
                     <p className="text-sm text-gray-600">Login Success</p>

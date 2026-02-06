@@ -608,7 +608,7 @@ export default function ClientManagementPage() {
                                 setItemsPerPage(Number(e.target.value));
                                 setCurrentPage(1);
                             }}
-                            className="px-3 py-1 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-green-500"
+                            className="px-3 py-1 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-green-500 text-gray-700"
                         >
                             <option value={6}>6</option>
                             <option value={12}>12</option>
@@ -625,7 +625,7 @@ export default function ClientManagementPage() {
                         <button
                             onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                             disabled={currentPage === 1}
-                            className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                            className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-gray-700"
                         >
                             Previous
                         </button>
@@ -635,7 +635,7 @@ export default function ClientManagementPage() {
                         <button
                             onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                             disabled={currentPage === totalPages}
-                            className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                            className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-gray-700"
                         >
                             Next
                         </button>
@@ -645,7 +645,7 @@ export default function ClientManagementPage() {
 
             {/* Create/Edit Modal */}
             {showModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 overflow-y-auto backdrop-blur-sm">
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto backdrop-blur-sm">
                     <div className="bg-white rounded-2xl max-w-2xl w-full p-8 my-8 shadow-2xl">
                         <h2 className="text-2xl font-bold mb-6 bg-gradient-to-r from-green-600 to-green-700 bg-clip-text text-transparent">
                             {editingClient ? 'Edit Client' : 'Add New Client'}
@@ -661,7 +661,7 @@ export default function ClientManagementPage() {
                                             setFormData({ ...formData, name: e.target.value });
                                             setFormErrors({ ...formErrors, name: '' });
                                         }}
-                                        className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.name
+                                        className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all text-gray-700 ${formErrors.name
                                             ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                             : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
                                             }`}
@@ -673,7 +673,7 @@ export default function ClientManagementPage() {
                                     <select
                                         value={formData.type}
                                         onChange={(e) => setFormData({ ...formData, type: e.target.value as 'Individual' | 'Company' })}
-                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all"
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all text-gray-700"
                                     >
                                         <option value="Company">Company</option>
                                         <option value="Individual">Individual</option>
@@ -690,7 +690,7 @@ export default function ClientManagementPage() {
                                         setFormErrors({ ...formErrors, address: '' });
                                     }}
                                     rows={2}
-                                    className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.address
+                                    className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all text-gray-700 ${formErrors.address
                                         ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                         : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
                                         }`}
@@ -708,7 +708,7 @@ export default function ClientManagementPage() {
                                             setFormData({ ...formData, contactPerson: e.target.value });
                                             setFormErrors({ ...formErrors, contactPerson: '' });
                                         }}
-                                        className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.contactPerson
+                                        className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all text-gray-700 ${formErrors.contactPerson
                                             ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                             : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
                                             }`}
@@ -724,7 +724,7 @@ export default function ClientManagementPage() {
                                             setFormData({ ...formData, mobile: e.target.value });
                                             setFormErrors({ ...formErrors, mobile: '' });
                                         }}
-                                        className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.mobile
+                                        className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all text-gray-700 ${formErrors.mobile
                                             ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                             : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
                                             }`}
@@ -743,7 +743,7 @@ export default function ClientManagementPage() {
                                             setFormData({ ...formData, email: e.target.value });
                                             setFormErrors({ ...formErrors, email: '' });
                                         }}
-                                        className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.email
+                                        className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all text-gray-700 ${formErrors.email
                                             ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                             : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
                                             }`}
@@ -755,7 +755,7 @@ export default function ClientManagementPage() {
                                     <select
                                         value={formData.status}
                                         onChange={(e) => setFormData({ ...formData, status: e.target.value as 'Active' | 'Inactive' })}
-                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all"
+                                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all text-gray-700"
                                     >
                                         <option value="Active">Active</option>
                                         <option value="Inactive">Inactive</option>
@@ -772,7 +772,7 @@ export default function ClientManagementPage() {
                                 </button>
                                 <button
                                     onClick={() => setShowModal(false)}
-                                    className="flex-1 px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all font-semibold"
+                                    className="flex-1 px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all font-semibold text-gray-700"
                                 >
                                     Cancel
                                 </button>

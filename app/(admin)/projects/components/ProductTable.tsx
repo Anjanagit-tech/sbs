@@ -23,7 +23,7 @@ export const ProductTable: React.FC<ProductTableProps> = ({
                 <div key={project.id} className="bg-white rounded-lg border-2 border-gray-200">
                     {/* Project Header */}
                     <div className="p-4 flex items-center justify-between gap-4">
-                        <div className="flex-1 grid grid-cols-1 md:grid-cols-5 gap-4">
+                        <div className="flex-1 grid grid-cols-1 md:grid-cols-5 gap-4 text-black">
                             <div>
                                 <p className="text-xs text-gray-500">Project Number</p>
                                 <p className="font-medium text-gray-900">{project.projectNumber}</p>
@@ -66,7 +66,9 @@ export const ProductTable: React.FC<ProductTableProps> = ({
                             </button>
                             <button
                                 onClick={() => onExpand(expandedProject === project.id ? null : project.id)}
-                                className="p-2 hover:bg-gray-100 rounded text-gray-600"
+
+                                className="p-2 hover:bg-gray-100 rounded text-gray-700"
+
                             >
                                 {expandedProject === project.id ? (
                                     <ChevronUp className="w-5 h-5" />
@@ -110,7 +112,7 @@ export const ProductTable: React.FC<ProductTableProps> = ({
                             {project.subJobs.length > 0 && (
                                 <div className="mt-4">
                                     <h4 className="font-medium mb-2">Sub Jobs</h4>
-                                    <div className="bg-white rounded-lg border border-gray-300 overflow-hidden">
+                                    <div className="bg-white rounded-lg border border-gray-300 overflow-hidden text-black">
                                         <table className="w-full">
                                             <thead className="bg-gray-100 custom-input-style">
                                                 <tr>

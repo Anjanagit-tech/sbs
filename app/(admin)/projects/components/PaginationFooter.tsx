@@ -24,7 +24,7 @@ export default function PaginationFooter({
                 <select
                     value={itemsPerPage}
                     onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
-                    className="px-3 py-1 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                    className="px-3 py-1 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-700"
                 >
                     <option value={5}>5</option>
                     <option value={10}>10</option>
@@ -41,7 +41,7 @@ export default function PaginationFooter({
                 <button
                     onClick={() => onPageChange(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1}
-                    className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                    className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-gray-700"
                 >
                     Previous
                 </button>
@@ -51,7 +51,7 @@ export default function PaginationFooter({
                 <button
                     onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
                     disabled={currentPage === totalPages || totalItems === 0}
-                    className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                    className="px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-gray-700"
                 >
                     Next
                 </button>

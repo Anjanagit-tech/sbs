@@ -89,7 +89,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                             type="text"
                             {...register("fullName")}
                             autoComplete="off"
-                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${errors.fullName
+                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all text-gray-700 ${errors.fullName
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
@@ -102,7 +102,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                             type="email"
                             {...register("email")}
                             autoComplete="off"
-                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${errors.email
+                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all text-gray-700 ${errors.email
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
@@ -115,7 +115,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                             type="tel"
                             {...register("phno")}
                             autoComplete="off"
-                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${errors.phno
+                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all text-gray-700 ${errors.phno
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
@@ -151,7 +151,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                                 type={showPassword ? "text" : "password"}
                                 {...register("password")}
                                 autoComplete="new-password"
-                                className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all pr-12 ${errors.password
+                                className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all pr-12 text-gray-700 ${errors.password
                                     ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                     : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                     }`}
@@ -171,7 +171,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                         <label className="block text-sm font-semibold mb-2 text-gray-700">Role *</label>
                         <select
                             {...register("role")}
-                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${errors.role
+                            className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all text-gray-700 ${errors.role
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'
                                 }`}
@@ -205,7 +205,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="flex-1 px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all font-semibold"
+                            className="flex-1 px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all font-semibold text-gray-700"
                         >
                             Cancel
                         </button>
