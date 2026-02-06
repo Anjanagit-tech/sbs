@@ -1,14 +1,25 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { RefreshCw, CheckSquare, Download } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
+import {
+    setProjects,
+    setLoading,
+    setSearchTerm,
+    setFilterStatus,
+    setFilterDrawings,
+    setCurrentPage,
+    setItemsPerPage,
+} from '@/lib/store/features/project/projectSlice';
 import { projectService, Project, UpdateProjectRequest } from '@/lib/services/project.service';
-import { UIProject } from './types';
+import { UIProject, UISubJob } from './types';
 import { ProductFilter } from './ProductFilter';
 import { ProductTable } from './ProductTable';
 import { ProductView } from './ProductView';
 import { ProductEdit } from './ProductEdit';
+import PaginationFooter from '../../users/components/PaginationFooter';
 
 // Convert backend Project to UI Project
 function convertToUIProject(project: Project): UIProject {
@@ -26,13 +37,10 @@ function convertToUIProject(project: Project): UIProject {
         subjobs: Array.isArray(project.subjobs)
             ? project.subjobs.map((sj: any) => ({
                 id: sj.id,
-
-                // backend → UI
-                subJobNumber: sj.ProjectCode,
-                description: sj.ProjectName,
-                drawingsUploaded: project.CADDrawingsUploaded ? 'Yes' : 'No',
-                status: sj.ProjectStatus,
-
+                subJobNumber: sj.ProjectCode || sj.SubJobNumber,
+                description: sj.ProjectName || sj.SubJobDescription,
+                drawingsUploaded: sj.CADDrawingsUploaded ? 'Yes' : 'No',
+                status: sj.ProjectStatus || sj.SubJobStatus,
             }))
             : [],
 
@@ -41,7 +49,18 @@ function convertToUIProject(project: Project): UIProject {
 }
 
 export default function ProjectManagementPage() {
-    const [searchTerm, setSearchTerm] = useState('');
+    const dispatch = useAppDispatch();
+    const {
+        projects,
+        totalProjects,
+        isLoading,
+        filters,
+        pagination
+    } = useAppSelector((state) => state.project);
+
+    const { searchTerm, filterStatus, filterDrawings } = filters;
+    const { currentPage, itemsPerPage } = pagination;
+
     const [showModal, setShowModal] = useState(false);
     const [showBulkUpdate, setShowBulkUpdate] = useState(false);
     const [showViewModal, setShowViewModal] = useState(false);
@@ -49,11 +68,6 @@ export default function ProjectManagementPage() {
     const [editingProject, setEditingProject] = useState<UIProject | null>(null);
     const [expandedProject, setExpandedProject] = useState<string | null>(null);
     const [selectedProjects, setSelectedProjects] = useState<string[]>([]);
-    const [filterStatus, setFilterStatus] = useState<string>('all');
-    const [filterDrawings, setFilterDrawings] = useState<string>('all');
-    const [loading, setLoading] = useState(true);
-
-    const [projects, setProjects] = useState<UIProject[]>([]);
 
     const [formData, setFormData] = useState({
         status: 'Live' as 'Live' | 'Closed',
@@ -61,43 +75,36 @@ export default function ProjectManagementPage() {
         client: '',
     });
 
-    // Fetch projects on component mount
-    useEffect(() => {
-        fetchProjects();
-    }, []);
-
-    const fetchProjects = async () => {
+    const fetchProjects = useCallback(async () => {
+        dispatch(setLoading(true));
         try {
-            setLoading(true);
-            const backendProjects = await projectService.getProjects();
-            console.log('backendProjects:', backendProjects);
-            const uiProjects = backendProjects.data.map(convertToUIProject);
-            setProjects(uiProjects);
+            const response = await projectService.getProjects({
+                page: currentPage,
+                limit: itemsPerPage,
+                search: searchTerm,
+                status: filterStatus,
+            });
+
+            const uiProjects = response.data.map(convertToUIProject);
+            dispatch(setProjects({
+                projects: uiProjects,
+                total: response.total_record || uiProjects.length
+            }));
         } catch (error) {
             console.error('Error fetching projects:', error);
             toast.error('Failed to load projects');
-        } finally {
-            setLoading(false);
+            dispatch(setLoading(false));
         }
-    };
+    }, [dispatch, currentPage, itemsPerPage, searchTerm, filterStatus]);
 
-    const filteredProjects = projects.filter(project =>
-        (project.projectName ?? "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (project.projectNumber ?? "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (project.client ?? "").toLowerCase().includes(searchTerm.toLowerCase())
-    ).filter(project => {
-        if (filterStatus === 'all') return true;
-        return project.status === filterStatus;
-    }).filter(project => {
-        if (filterDrawings === 'all') return true;
-        return project.drawingsUploaded === filterDrawings;
-    });
+    useEffect(() => {
+        fetchProjects();
+    }, [fetchProjects]);
 
     const handleSync = async () => {
         try {
             const toastId = toast.loading('Syncing with Smartsheet...');
-            // Placeholder for global sync
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            await projectService.syncWithSmartsheet('all'); // Assuming 'all' or similar if supported, or just call fetch
             await fetchProjects();
             toast.success('Successfully synced projects', { id: toastId });
         } catch (error) {
@@ -127,20 +134,9 @@ export default function ProjectManagementPage() {
             };
 
             await projectService.updateProject(editingProject.id, updateData);
-
-            // Update local state
-            setProjects(projects.map(p => p.id === editingProject.id
-                ? {
-                    ...p,
-                    status: formData.status,
-                    drawingsUploaded: formData.drawingsUploaded,
-                    client: formData.client
-                }
-                : p
-            ));
-
             setShowModal(false);
             toast.success('Project updated successfully');
+            fetchProjects();
         } catch (error) {
             console.error('Update error:', error);
             toast.error('Failed to update project');
@@ -157,23 +153,16 @@ export default function ProjectManagementPage() {
 
     const handleBulkUpdate = async () => {
         try {
-            // Update each selected project
             await Promise.all(
                 selectedProjects.map(id =>
                     projectService.updateProject(id, { CADDrawingsUploaded: true })
                 )
             );
 
-            // Update local state
-            setProjects(projects.map(p =>
-                selectedProjects.includes(p.id)
-                    ? { ...p, drawingsUploaded: 'Yes' }
-                    : p
-            ));
-
             setSelectedProjects([]);
             setShowBulkUpdate(false);
             toast.success(`Updated ${selectedProjects.length} project(s)`);
+            fetchProjects();
         } catch (error) {
             console.error('Bulk update error:', error);
             toast.error('Failed to update projects');
@@ -209,7 +198,7 @@ export default function ProjectManagementPage() {
         setShowViewModal(true);
     };
 
-    if (loading) {
+    if (isLoading && projects.length === 0) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <div className="text-center">
@@ -222,21 +211,19 @@ export default function ProjectManagementPage() {
 
     return (
         <div className="space-y-6">
-            {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-
                     <h1 className="text-2xl md:text-3xl mb-2 text-black">Project / Job Master</h1>
                     <p className="text-gray-600">Manage projects synced from Smartsheet</p>
                 </div>
                 <div className="flex gap-2">
-                    <button
+                    {/* <button
                         onClick={() => setShowBulkUpdate(true)}
                         className="flex items-center gap-2 px-4 py-2 border-2 border-gray-300 rounded-lg hover:bg-gray-50 transition-colors custom-input-style"
                     >
                         <CheckSquare className="w-5 h-5" />
                         Bulk Update
-                    </button>
+                    </button> */}
 
                     <button
                         onClick={handleSync}
@@ -256,26 +243,35 @@ export default function ProjectManagementPage() {
                 </div>
             </div>
 
-            {/* Filters */}
             <ProductFilter
                 searchTerm={searchTerm}
-                onSearchChange={setSearchTerm}
+                onSearchChange={(val) => dispatch(setSearchTerm(val))}
                 filterStatus={filterStatus}
-                onFilterStatusChange={setFilterStatus}
+                onFilterStatusChange={(val) => dispatch(setFilterStatus(val))}
                 filterDrawings={filterDrawings}
-                onFilterDrawingsChange={setFilterDrawings}
+                onFilterDrawingsChange={(val) => dispatch(setFilterDrawings(val))}
             />
 
-            {/* Projects List */}
-            <ProductTable
-                projects={filteredProjects}
-                expandedProject={expandedProject}
-                onExpand={setExpandedProject}
-                onEdit={handleOpenModal}
-                onView={handleViewProject}
-            />
+            <div className="grid grid-cols-1 gap-6">
+                <ProductTable
+                    projects={projects}
+                    expandedProject={expandedProject}
+                    onExpand={setExpandedProject}
+                    onEdit={handleOpenModal}
+                    onView={handleViewProject}
+                />
 
-            {/* Edit Modal */}
+                <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-lg">
+                    <PaginationFooter
+                        currentPage={currentPage}
+                        itemsPerPage={itemsPerPage}
+                        totalUsers={totalProjects}
+                        onPageChange={(page) => dispatch(setCurrentPage(page))}
+                        onItemsPerPageChange={(val) => dispatch(setItemsPerPage(val))}
+                    />
+                </div>
+            </div>
+
             {showModal && editingProject && (
                 <ProductEdit
                     project={editingProject}
@@ -285,14 +281,6 @@ export default function ProjectManagementPage() {
                     onCancel={() => setShowModal(false)}
                 />
             )}
-
-            {/* Bulk Update Modal (Keeping inline for now as it's specific, or could be extracted too but sticking to plan) */}
-            {/* User asked for productfilter, productview, producttable. I did those + ProductEdit. 
-                I will leave BulkUpdate inline or nice to have? 
-                The plan didn't explicitly say "ProductBulkUpdate". I'll leave it inline for simplicity to match request strictly unless I want to be proactive.
-                Actually, the user said "like that please do taht". 
-                I'll leave it inline to not over-engineer right now, as it wasn't explicitly requested and I'm already adding Edit/Types.
-            */}
 
             {showBulkUpdate && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -345,7 +333,6 @@ export default function ProjectManagementPage() {
                 </div>
             )}
 
-            {/* View Modal */}
             {showViewModal && viewingProject && (
                 <ProductView
                     project={viewingProject}

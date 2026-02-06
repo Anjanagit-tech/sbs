@@ -46,9 +46,9 @@ const projectSlice = createSlice({
         setLoading: (state, action: PayloadAction<boolean>) => {
             state.isLoading = action.payload;
         },
-        setProjects: (state, action: PayloadAction<UIProject[]>) => {
-            state.projects = action.payload;
-            state.totalProjects = action.payload.length; // Assuming full list for now, or update if paginated from server
+        setProjects: (state, action: PayloadAction<{ projects: UIProject[]; total: number }>) => {
+            state.projects = action.payload.projects;
+            state.totalProjects = action.payload.total;
             state.isLoading = false;
             state.error = null;
         },

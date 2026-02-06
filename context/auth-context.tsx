@@ -243,7 +243,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Login
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     try {
-      setIsLoading(true);
+      // setIsLoading(true) removed to prevent unmounting forms
       const response = await authService.login({
         Email: email,
         Password: password,
@@ -338,7 +338,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const normalizedRole = getRoleLabel(finalRawRole) as UserRole;
 
-      // Map API response to User object used by the app
       const userData: User = {
         id: profileData?.id || response.data.Email,
         fullName: detectedFullName,
@@ -349,7 +348,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         status: (profileData?.status || (response.data.IsActive ? 'ACTIVE' : 'INACTIVE')) as any,
       };
 
-      // Absolute session limit
+      // Fetch permissions BEFORE updating state to avoid race condition
+      let allPerms = null;
+      try {
+        allPerms = await roleService.getRolePermissions(userData.role);
+      } catch (err) {
+        console.error('Failed to fetch role permissions:', err);
+      }
+
+      // --- FINAL STATE UPDATES (Grouped to prevent race conditions) ---
       const expiry = Date.now() + SESSION_DURATION;
 
       if (typeof window !== 'undefined') {
@@ -362,23 +369,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('session_start', Date.now().toString());
       }
 
+      // Update Context State
       setUser(userData);
       setSessionExpiry(expiry);
-
-      // Fetch permissions for the logged in role
-      try {
-        const perms = await roleService.getRolePermissions(userData.role);
-        if (perms) {
-          setInternalPermissions(perms.permissions);
-          dispatch(setPermissions(perms.permissions));
-        }
-      } catch (err) {
-        console.error('Failed to fetch role permissions:', err);
+      if (allPerms) {
+        setInternalPermissions(allPerms.permissions);
+        dispatch(setPermissions(allPerms.permissions));
       }
 
-      // Sync with Redux
-      // Sync with Redux
-      // Inject the resolved role name back into the data so the reducer picks it up
+      // Update Redux State
       const reduxPayload = {
         ...response,
         data: {
@@ -393,35 +392,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const message = error instanceof Error ? error.message : 'Login failed';
       return { success: false, error: message };
     } finally {
-      setIsLoading(false);
+      // Global isLoading removed to prevent unmounting forms
     }
   };
 
   // Signup
   const signup = async (data: any) => {
-    setIsLoading(true);
     try {
       await authService.signup(data);
       return { success: true };
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Signup failed';
       return { success: false, error: message };
-    } finally {
-      setIsLoading(false);
     }
   };
 
   // Forgot password
   const forgotPassword = async (email: string) => {
-    setIsLoading(true);
     try {
       await authService.forgotPassword(email);
       return { success: true };
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Request failed';
       return { success: false, error: message };
-    } finally {
-      setIsLoading(false);
     }
   };
 

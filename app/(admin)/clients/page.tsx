@@ -784,7 +784,7 @@ export default function ClientManagementPage() {
 
             {/* View Details Modal */}
             {showViewModal && viewingClient && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 backdrop-blur-sm">
                     <div className="bg-white rounded-2xl max-w-lg w-full p-8 shadow-2xl transform transition-all">
                         <h2 className="text-2xl font-bold mb-6 bg-gradient-to-r from-green-600 to-green-700 bg-clip-text text-transparent">
                             Client Details

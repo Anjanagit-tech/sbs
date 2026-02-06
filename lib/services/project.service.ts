@@ -71,9 +71,20 @@ export const projectService = {
         params: ProjectListParams = {}
     ): Promise<ProjectListResponse> {
         try {
+            const apiParams = {
+                page: params.page,
+                limit: params.limit,
+                search: params.search,
+                status: params.status === 'all' ? undefined : (params.status === 'Live' ? 'Open' : params.status),
+                priority: params.priority,
+                clientId: params.clientId,
+                sort_by: params.sortBy,
+                sort_order: params.sortOrder,
+            };
+
             const response = await apiClient.get<ProjectListResponse>(
                 API_CONFIG.ENDPOINTS.PROJECTS.BASE,
-                { params }
+                { params: apiParams }
             );
             return response.data;
         } catch (error) {
