@@ -61,7 +61,7 @@ export default function DashboardPage() {
                     <div className="p-2 bg-blue-100 rounded-lg">
                         <FolderKanban className="w-6 h-6 text-blue-600" />
                     </div>
-                    <h2 className="text-2xl font-bold">Project Status Overview</h2>
+                    <h2 className="text-2xl font-bold text-gray-500">Project Status Overview</h2>
                 </div>
                 <div className="space-y-5">
                     {projectStats.map((item, index) => (

@@ -99,7 +99,11 @@ export const projectService = {
      */
     async updateProject(id: string, data: UpdateProjectRequest): Promise<Project> {
         try {
+<<<<<<< HEAD
             const response = await apiClient.patch<Project>(
+=======
+            const response = await apiClient.put<Project>(
+>>>>>>> 082779d (projectlisting)
                 API_CONFIG.ENDPOINTS.PROJECTS.BY_ID(id),
                 data
             );
