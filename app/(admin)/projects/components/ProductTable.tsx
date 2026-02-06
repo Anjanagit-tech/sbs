@@ -45,7 +45,7 @@ export const ProductTable: React.FC<ProductTableProps> = ({
                                     {project.status}
                                 </span>
                             </div>
-                            <div>
+                            {/* <div>
                                 <p className="text-xs text-gray-500">Drawings Uploaded</p>
                                 <span className={`inline-block px-2 py-1 rounded text-xs ${project.drawingsUploaded === 'Yes'
                                     ? 'bg-blue-100 text-blue-800'
@@ -53,7 +53,7 @@ export const ProductTable: React.FC<ProductTableProps> = ({
                                     }`}>
                                     {project.drawingsUploaded}
                                 </span>
-                            </div>
+                            </div> */}
                         </div>
 
                         <div className="flex items-center gap-2">

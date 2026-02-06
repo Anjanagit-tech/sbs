@@ -89,6 +89,7 @@ export default function UserAdd({ isOpen, onClose, onSave }: UserAddProps) {
                             type="text"
                             {...register("fullName")}
                             autoComplete="off"
+                            autoFocus
                             className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all text-gray-700 ${errors.fullName
                                 ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
                                 : 'border-gray-200 focus:border-blue-500 focus:ring-blue-100'

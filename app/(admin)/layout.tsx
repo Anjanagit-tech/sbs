@@ -147,11 +147,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                             </button>
 
                             <div className="flex items-center gap-4">
-                                <div className="hidden md:block text-sm text-gray-600 bg-blue-50 px-4 py-2 rounded-lg border border-blue-200">
-                                    Logged in as: <span className="font-semibold text-blue-700">{user?.fullName}</span>
+                                <div className="hidden md:block text-sm text-gray-600 bg-blue-50 px-4 py-2 rounded-lg border border-blue-200 shadow-sm transition-all hover:shadow-md">
+                                    Logged in as: <span className="font-semibold text-blue-700">
+                                        {user?.fullName ? (user.fullName.charAt(0).toUpperCase() + user.fullName.slice(1)) : 'User'}
+                                    </span>
                                     {user?.userType && (
-                                        <span className="ml-2 px-2 py-0.5 bg-blue-100 text-blue-800 text-xs font-bold rounded-full border border-blue-200">
-                                            {user.userType.toUpperCase()}
+                                        <span className="ml-2 px-2.5 py-1 bg-blue-100 text-blue-800 text-[10px] font-bold uppercase tracking-wider rounded-full border border-blue-200">
+                                            {user.userType}
                                         </span>
                                     )}
                                 </div>

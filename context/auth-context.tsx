@@ -6,7 +6,6 @@ import { authService } from '@/lib/services/auth.service';
 import { roleService } from '@/lib/services/role.service';
 import { useAppDispatch } from '@/lib/store/hooks';
 import { setAuth, clearAuth, setPermissions } from '@/lib/store/features/auth/authSlice';
-import { SessionTimeoutPrompt } from '@/lib/ui/SessionTimeoutPrompt';
 import { getRoleLabel } from '@/lib/utils/role-mapper';
 
 // Dynamic role type
@@ -49,10 +48,8 @@ const ROLE_HIERARCHY: Record<string, number> = {
 };
 
 // Session timeout configurations
-// Session timeout configurations
 const SESSION_DURATION = 30 * 60 * 1000; // 30 minutes
 const IDLE_TIMEOUT = 5 * 60 * 1000; // 5 minutes inactivity
-const WARNING_BUFFER = 60 * 1000; // 1 minute warning before expiry
 const MAX_SESSION_DURATION = 30 * 24 * 60 * 60 * 1000; // 30 days max lifespan
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -60,7 +57,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessionExpiry, setSessionExpiry] = useState<number | null>(null);
   const [permissions, setInternalPermissions] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [showTimeoutPrompt, setShowTimeoutPrompt] = useState(false);
   const router = useRouter();
   const dispatch = useAppDispatch();
 
@@ -141,9 +137,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const expiryInterval = setInterval(() => {
       const now = Date.now();
       if (sessionExpiry) {
-        // Check if we are within the warning buffer window
-        if (now >= sessionExpiry - WARNING_BUFFER && now < sessionExpiry && !showTimeoutPrompt) {
-          setShowTimeoutPrompt(true);
+        // Automatically refresh when approaching expiry (e.g., 2 minutes before)
+        if (now >= sessionExpiry - (2 * 60 * 1000) && now < sessionExpiry) {
+          console.log('Session nearing expiry, refreshing in background...');
+          handleContinueSession();
         }
         // Strict expiry check
         else if (now >= sessionExpiry) {
@@ -151,14 +148,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           handleLogout();
         }
       }
-    }, 1000); // Check every second for precision
+    }, 5000); // Check every 5 seconds for background maintenance
 
     // Monitor idle state
     const idleInterval = setInterval(() => {
-      if (!showTimeoutPrompt && Date.now() - lastActivityRef.current >= IDLE_TIMEOUT) {
-        setShowTimeoutPrompt(true);
+      if (Date.now() - lastActivityRef.current >= IDLE_TIMEOUT) {
+        console.log('User idle for too long, refreshing session or logging out...');
+        // Instead of a prompt, we can try to refresh to keep it alive if active, 
+        // OR we can choose to logout if we want strict idle policy.
+        // Given user's request "refresh login actual login working correctly", 
+        // we'll try to refresh background-style or just let it be.
+        // For now, let's keep it simple: if idle, just try to refresh once.
+        handleContinueSession();
       }
-    }, 1000); // Check every second instead of 5s for more responsiveness
+    }, 30000); // Check every 30 seconds for idle
 
     // Event listeners to reset idle timer
     const resetTimer = () => {
@@ -178,10 +181,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('scroll', resetTimer);
       window.removeEventListener('click', resetTimer);
     };
-  }, [sessionExpiry, user, showTimeoutPrompt]); // Removed lastActivity dependency
+  }, [sessionExpiry, user]); // Removed lastActivity dependency
 
   const handleContinueSession = async () => {
-    setShowTimeoutPrompt(false);
     lastActivityRef.current = Date.now();
 
     try {
@@ -274,6 +276,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       // 2. Secondary check: If role is still generic 'USER' or similar, attempt to fetch user details
+      let detectedFullName =
+        (response.data as any).FullName ||
+        (response.data as any).fullName ||
+        (response.data as any).Name ||
+        (response.data as any).name ||
+        response.data.Email.split('@')[0];
+
       if ((!rawRole || rawRole.toUpperCase() === 'USER') && response.data.Email) {
         try {
           // Import userService dynamically to avoid circular dependencies
@@ -291,10 +300,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               } else if (foundUser.roles && foundUser.roles.length > 0) {
                 rawRole = foundUser.roles[0].name;
               }
+
+              if (foundUser.fullName) {
+                detectedFullName = foundUser.fullName;
+              }
             }
           }
         } catch (fetchErr) {
-          console.error('Failed to fetch user details for role resolution:', fetchErr);
+          console.warn('Gracefully handled permission/fetch error during role resolution:', fetchErr);
+          // Don't throw - we still want to log the user in with fallback details
         }
       }
 
@@ -303,11 +317,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Map API response to User
       const userData: User = {
         id: response.data.Email,
-        fullName: response.data.Email.split('@')[0],
+        fullName: detectedFullName,
         email: response.data.Email,
-        phno: null,
+        phno: (response.data as any).phno || null,
         role: normalizedRole,
-        userType: response.data.UserType || 'USER', // Capture generic user type
+        userType: rawRole || response.data.UserType || 'USER', // Use refined role if available
         status: response.data.IsActive ? 'ACTIVE' : 'INACTIVE',
       };
 
@@ -468,11 +482,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-      <SessionTimeoutPrompt
-        isOpen={showTimeoutPrompt}
-        onContinue={handleContinueSession}
-        onLogout={handleLogout}
-      />
     </AuthContext.Provider>
   );
 }

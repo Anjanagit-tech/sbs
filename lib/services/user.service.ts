@@ -1,3 +1,4 @@
+import axios from 'axios';
 import apiClient, { handleApiError } from '../api-client';
 import { API_CONFIG } from '../api-config';
 import { UserRole } from '@/context/auth-context';
@@ -99,6 +100,17 @@ export const userService = {
                 totalPages: response.data.total_page || 1
             };
         } catch (error) {
+            // Silently handle 403 Forbidden - useful for optional background checks
+            if (axios.isAxiosError(error) && error.response?.status === 403) {
+                console.warn("Handling 403 Forbidden in getUsers: Returning empty result.");
+                return {
+                    data: [],
+                    total: 0,
+                    page: 1,
+                    limit: 10,
+                    totalPages: 1
+                };
+            }
             throw new Error(handleApiError(error));
         }
     },

@@ -1,48 +1,18 @@
 "use client";
 
-import { useAppDispatch, useAppSelector } from '@/lib/store/hooks';
-import { clearAuth } from '@/lib/store/features/auth/authSlice';
-import { authService } from '@/lib/services/auth.service';
-import { LogOut, User, Clock } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useAppSelector } from '@/lib/store/hooks';
+import { LogOut, User } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 
 export function Navbar() {
     const { user } = useAppSelector((state) => state.auth);
-    const { logout, sessionExpiry } = useAuth();
-    const [timeRemaining, setTimeRemaining] = useState<string>('');
+    const { logout } = useAuth();
 
     const handleLogout = async () => {
         await logout();
     };
 
-    useEffect(() => {
-        if (!sessionExpiry) return;
 
-        const updateTimer = () => {
-            const remaining = sessionExpiry - Date.now();
-            if (remaining <= 0) {
-                setTimeRemaining('Expired');
-                return;
-            }
-
-            const hours = Math.floor(remaining / 3600000);
-            const minutes = Math.floor((remaining % 3600000) / 60000);
-            const seconds = Math.floor((remaining % 60000) / 1000);
-
-            let formatted = '';
-            if (hours > 0) formatted += `${hours}h `;
-            formatted += `${minutes}m ${seconds}s`;
-
-            setTimeRemaining(formatted);
-        };
-
-        updateTimer();
-        const interval = setInterval(updateTimer, 1000);
-
-        return () => clearInterval(interval);
-    }, [sessionExpiry]);
 
     const getRoleBadgeColor = (role: string) => {
         const normalizedRole = role.toUpperCase();
@@ -72,21 +42,19 @@ export function Navbar() {
 
                     {/* User Info - Desktop */}
                     <div className="hidden md:flex items-center gap-4">
-                        {/* Session Timer */}
-                        <div className="flex items-center gap-2 bg-blue-50 px-3 py-2 rounded-lg border border-blue-200">
-                            <Clock className="w-4 h-4 text-blue-600" />
-                            <span className="text-sm text-blue-700 font-medium">{timeRemaining}</span>
-                        </div>
+
 
                         {/* User Details */}
                         <div className="text-right">
-                            <p className="text-sm font-medium text-gray-900">{user?.fullName}</p>
-                            <p className="text-xs text-gray-500">{user?.email}</p>
+                            <p className="text-sm font-semibold text-gray-900 tracking-tight">
+                                {user?.fullName ? (user.fullName.charAt(0).toUpperCase() + user.fullName.slice(1)) : 'User'}
+                            </p>
+                            <p className="text-[11px] text-gray-500 font-medium">{user?.email}</p>
                         </div>
 
                         {/* Role Badge */}
-                        <div className={`px-3 py-1.5 rounded-full border-2 text-sm font-medium ${getRoleBadgeColor(user?.role || '')}`}>
-                            {user?.role ? user.role.toUpperCase() : ''}
+                        <div className={`px-2.5 py-1 rounded-full border-2 text-[10px] font-bold uppercase tracking-wider ${getRoleBadgeColor(user?.role || '')}`}>
+                            {user?.role || ''}
                         </div>
 
                         {/* Logout Button */}
@@ -121,13 +89,12 @@ export function Navbar() {
             <div className="md:hidden border-t border-gray-100 bg-gray-50 px-4 py-3">
                 <div className="flex items-center justify-between">
                     <div>
-                        <p className="text-sm font-medium text-gray-900">{user?.fullName}</p>
-                        <p className="text-xs text-gray-500">{user?.email}</p>
+                        <p className="text-sm font-semibold text-gray-900">
+                            {user?.fullName ? (user.fullName.charAt(0).toUpperCase() + user.fullName.slice(1)) : 'User'}
+                        </p>
+                        <p className="text-[11px] text-gray-500">{user?.email}</p>
                     </div>
-                    <div className="flex items-center gap-2 bg-blue-50 px-2 py-1 rounded border border-blue-200">
-                        <Clock className="w-3 h-3 text-blue-600" />
-                        <span className="text-xs text-blue-700 font-medium">{timeRemaining}</span>
-                    </div>
+
                 </div>
             </div>
         </nav>
