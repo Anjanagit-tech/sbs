@@ -109,23 +109,32 @@ export const ProductTable: React.FC<ProductTableProps> = ({
                             </div>
 
                             {/* Sub Jobs Table */}
-                            {project.subJobs.length > 0 && (
+                            {project.subjobs?.length > 0 && (
                                 <div className="mt-4">
-                                    <h4 className="font-medium mb-2">Sub Jobs</h4>
+                                    <h4 className="font-medium mb-2 text-black">Sub Jobs</h4>
                                     <div className="bg-white rounded-lg border border-gray-300 overflow-hidden text-black">
                                         <table className="w-full">
                                             <thead className="bg-gray-100 custom-input-style">
                                                 <tr>
                                                     <th className="px-3 py-2 text-left text-xs font-medium">Sub Job Number</th>
                                                     <th className="px-3 py-2 text-left text-xs font-medium">Description</th>
+                                                    <th className="px-3 py-2 text-left text-xs font-medium">Drawings Uploaded</th>
                                                     <th className="px-3 py-2 text-left text-xs font-medium">Status</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-gray-200">
-                                                {project.subJobs.map((subJob) => (
+                                                {project.subjobs.map((subJob) => (
                                                     <tr key={subJob.id}>
                                                         <td className="px-3 py-2 text-sm">{subJob.subJobNumber}</td>
                                                         <td className="px-3 py-2 text-sm">{subJob.description}</td>
+                                                        <td className="px-3 py-2 text-sm">
+                                                            <span className={`px-2 py-1 rounded text-xs ${subJob.drawingsUploaded === 'Yes'
+                                                                ? 'bg-blue-100 text-blue-800'
+                                                                : 'bg-orange-100 text-orange-800'
+                                                                }`}>
+                                                                {subJob.drawingsUploaded}
+                                                            </span>
+                                                        </td>
                                                         <td className="px-3 py-2 text-sm">
                                                             <span className={`px-2 py-1 rounded text-xs ${subJob.status === 'Open'
                                                                 ? 'bg-green-100 text-green-800'

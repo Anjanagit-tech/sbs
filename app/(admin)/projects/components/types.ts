@@ -2,6 +2,7 @@ export interface UISubJob {
     id: string;
     subJobNumber: string;
     description: string;
+    drawingsUploaded: 'Yes' | 'No';
     status: 'Open' | 'Closed';
 }
 
@@ -15,6 +16,6 @@ export interface UIProject {
     location: string;
     address: string;
     siteInstaller: string;
-    subJobs: UISubJob[];
+    subjobs: UISubJob[];
     lastSynced: string;
 }

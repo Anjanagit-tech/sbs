@@ -22,12 +22,20 @@ function convertToUIProject(project: Project): UIProject {
         location: project.ProjectLocationCoordinates,
         address: project.ProjectAddress,
         siteInstaller: project.SiteAgentUserID,
-        subJobs: project.subjobs.map(sj => ({
-            id: sj.id,
-            subJobNumber: sj.SubJobNumber,
-            description: sj.SubJobDescription,
-            status: sj.SubJobStatus
-        })),
+
+        subjobs: Array.isArray(project.subjobs)
+            ? project.subjobs.map((sj: any) => ({
+                id: sj.id,
+
+                // backend → UI
+                subJobNumber: sj.ProjectCode,
+                description: sj.ProjectName,
+                drawingsUploaded: project.CADDrawingsUploaded ? 'Yes' : 'No',
+                status: sj.ProjectStatus,
+
+            }))
+            : [],
+
         lastSynced: new Date(project.updated_at).toLocaleString()
     };
 }
@@ -74,9 +82,9 @@ export default function ProjectManagementPage() {
     };
 
     const filteredProjects = projects.filter(project =>
-        project.projectName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        project.projectNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        project.client.toLowerCase().includes(searchTerm.toLowerCase())
+        (project.projectName ?? "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (project.projectNumber ?? "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (project.client ?? "").toLowerCase().includes(searchTerm.toLowerCase())
     ).filter(project => {
         if (filterStatus === 'all') return true;
         return project.status === filterStatus;

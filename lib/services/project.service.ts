@@ -22,6 +22,7 @@ export interface SubJob {
     id: string;
     SubJobNumber: string;
     SubJobDescription: string;
+    CADDrawingsUploaded: boolean;
     SubJobStatus: 'Open' | 'Closed';
 }
 
