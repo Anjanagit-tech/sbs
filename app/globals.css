@@ -183,3 +183,49 @@
     line-height: 1.5;
   }
 }
+
+
+/* ---------------------- Custom class for input fields (light and dark mode) ---------------------- */
+.custom-input-style {
+  background-color: #ffffff;
+  color: #747d8f;
+}
+
+.custom-input-style::placeholder {
+  color: #a0aec0;
+}
+
+.dark .custom-input-style {
+  color: #394050;
+}
+
+.dark .custom-input-style::placeholder {
+  color: #718096;
+}
+
+/* Light Mode */
+.custom-input-style {
+  background-color: #ffffff;
+  color: #525761;
+
+}
+
+.custom-input-style::placeholder {
+  color: #a0aec0;
+}
+
+/* Dark Mode */
+.dark .custom-input-style {
+
+  /* dark gray background */
+  color: #050505;
+  /* white text */
+
+  /* dark border */
+
+}
+
+.dark .custom-input-style::placeholder {
+  color: #9ca3af;
+  /* soft gray placeholder */
+}

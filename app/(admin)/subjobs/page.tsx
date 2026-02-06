@@ -132,7 +132,7 @@ export default function SubJobManagementPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl md:text-3xl mb-2">Sub Job Master</h1>
+                    <h1 className="text-2xl md:text-3xl mb-2 text-gray-900">Sub Job Master</h1>
                     <p className="text-gray-600">View sub jobs synced from Smartsheet (Read-only)</p>
                 </div>
                 <button
@@ -153,7 +153,7 @@ export default function SubJobManagementPage() {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         placeholder="Search sub jobs by project, number, or description..."
-                        className="w-full pl-10 pr-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                        className="w-full pl-10 pr-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-gray-800"
                     />
                 </div>
             </div>
@@ -165,7 +165,7 @@ export default function SubJobManagementPage() {
                     <select
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                        className="w-full pl-10 pr-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 custom-input-style"
                     >
                         <option value="all">All Statuses</option>
                         <option value="Open">Open</option>
@@ -178,7 +178,7 @@ export default function SubJobManagementPage() {
             <div className="bg-white rounded-lg border-2 border-gray-200 overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full">
-                        <thead className="bg-gray-50 border-b-2 border-gray-200">
+                        <thead className="bg-gray-50 border-b-2 border-gray-200 custom-input-style">
                             <tr>
                                 <th className="px-4 py-3 text-left text-sm font-medium">Project Number</th>
                                 <th className="px-4 py-3 text-left text-sm font-medium">Project Name</th>
@@ -190,15 +190,15 @@ export default function SubJobManagementPage() {
                         </thead>
                         <tbody className="divide-y divide-gray-200">
                             {filteredSubJobs.map((subJob) => (
-                                <tr key={subJob.id} className="hover:bg-gray-50">
+                                <tr key={subJob.id} className="hover:bg-gray-50 custom-input-style">
                                     <td className="px-4 py-3 text-sm font-mono">{subJob.projectNumber}</td>
                                     <td className="px-4 py-3 text-sm">{subJob.projectName}</td>
                                     <td className="px-4 py-3 text-sm font-mono">{subJob.subJobNumber}</td>
                                     <td className="px-4 py-3 text-sm">{subJob.description}</td>
                                     <td className="px-4 py-3 text-sm">
                                         <span className={`px-3 py-1 rounded-full text-xs border ${subJob.status === 'Open'
-                                                ? 'bg-green-100 text-green-800 border-green-300'
-                                                : 'bg-gray-100 text-gray-800 border-gray-300'
+                                            ? 'bg-green-100 text-green-800 border-green-300'
+                                            : 'bg-gray-100 text-gray-800 border-gray-300'
                                             }`}>
                                             {subJob.status}
                                         </span>

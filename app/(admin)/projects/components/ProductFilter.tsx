@@ -29,7 +29,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
                         value={searchTerm}
                         onChange={(e) => onSearchChange(e.target.value)}
                         placeholder="Search projects by name, number, or client..."
-                        className="w-full pl-10 pr-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                        className="w-full pl-10 pr-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 custom-input-style"
                     />
                 </div>
             </div>
@@ -42,7 +42,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
                         <select
                             value={filterStatus}
                             onChange={(e) => onFilterStatusChange(e.target.value)}
-                            className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                            className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 custom-input-style"
                         >
                             <option value="all">All</option>
                             <option value="Live">Live</option>
@@ -54,7 +54,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
                         <select
                             value={filterDrawings}
                             onChange={(e) => onFilterDrawingsChange(e.target.value)}
-                            className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                            className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 custom-input-style"
                         >
                             <option value="all">All</option>
                             <option value="Yes">Yes</option>

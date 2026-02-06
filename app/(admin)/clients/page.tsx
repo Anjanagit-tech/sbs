@@ -424,7 +424,7 @@ export default function ClientManagementPage() {
                                 setCurrentPage(1);
                             }}
                             placeholder="Search clients by name, email, or contact person..."
-                            className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all"
+                            className="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all custom-input-style"
                         />
                     </div>
                     <select
@@ -433,7 +433,7 @@ export default function ClientManagementPage() {
                             setFilterType(e.target.value);
                             setCurrentPage(1);
                         }}
-                        className="px-6 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all font-medium"
+                        className="px-6 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all font-medium custom-input-style"
                     >
                         <option value="all">All Types</option>
                         <option value="Company">Company</option>
@@ -445,7 +445,7 @@ export default function ClientManagementPage() {
                             setFilterStatus(e.target.value);
                             setCurrentPage(1);
                         }}
-                        className="px-6 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all font-medium"
+                        className="px-6 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all font-medium custom-input-style"
                     >
                         <option value="all">All Status</option>
                         <option value="Active">Active</option>
@@ -453,7 +453,7 @@ export default function ClientManagementPage() {
                     </select>
                     <button
                         onClick={handleBulkExport}
-                        className="flex items-center gap-2 px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all font-semibold"
+                        className="flex items-center gap-2 px-6 py-3 border-2 border-gray-300 rounded-xl hover:bg-gray-50 transition-all font-semibold custom-input-style"
                     >
                         <Download className="w-5 h-5" />
                         Export All
@@ -466,8 +466,8 @@ export default function ClientManagementPage() {
                     <button
                         onClick={() => handleSort('name')}
                         className={`text-sm px-3 py-1 rounded-lg transition-all ${sortField === 'name'
-                                ? 'bg-green-100 text-green-800 border border-green-300'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            ? 'bg-green-100 text-green-800 border border-green-300'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                     >
                         Name <SortIcon field="name" />
@@ -475,8 +475,8 @@ export default function ClientManagementPage() {
                     <button
                         onClick={() => handleSort('type')}
                         className={`text-sm px-3 py-1 rounded-lg transition-all ${sortField === 'type'
-                                ? 'bg-green-100 text-green-800 border border-green-300'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            ? 'bg-green-100 text-green-800 border border-green-300'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                     >
                         Type <SortIcon field="type" />
@@ -484,8 +484,8 @@ export default function ClientManagementPage() {
                     <button
                         onClick={() => handleSort('contactPerson')}
                         className={`text-sm px-3 py-1 rounded-lg transition-all ${sortField === 'contactPerson'
-                                ? 'bg-green-100 text-green-800 border border-green-300'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            ? 'bg-green-100 text-green-800 border border-green-300'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                     >
                         Contact Person <SortIcon field="contactPerson" />
@@ -493,8 +493,8 @@ export default function ClientManagementPage() {
                     <button
                         onClick={() => handleSort('createdDate')}
                         className={`text-sm px-3 py-1 rounded-lg transition-all ${sortField === 'createdDate'
-                                ? 'bg-green-100 text-green-800 border border-green-300'
-                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                            ? 'bg-green-100 text-green-800 border border-green-300'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                     >
                         Created Date <SortIcon field="createdDate" />
@@ -526,15 +526,15 @@ export default function ClientManagementPage() {
                             <div>
                                 <h3 className="font-bold text-lg text-gray-900">{client.name}</h3>
                                 <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold mt-2 ${client.type === 'Company'
-                                        ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                                        : 'bg-purple-100 text-purple-800 border border-purple-200'
+                                    ? 'bg-blue-100 text-blue-800 border border-blue-200'
+                                    : 'bg-purple-100 text-purple-800 border border-purple-200'
                                     }`}>
                                     {client.type}
                                 </span>
                             </div>
                             <span className={`px-3 py-1 rounded-full text-xs font-semibold border-2 ${client.status === 'Active'
-                                    ? 'bg-green-50 text-green-700 border-green-300'
-                                    : 'bg-red-50 text-red-700 border-red-300'
+                                ? 'bg-green-50 text-green-700 border-green-300'
+                                : 'bg-red-50 text-red-700 border-red-300'
                                 }`}>
                                 {client.status}
                             </span>
@@ -578,8 +578,8 @@ export default function ClientManagementPage() {
                             <button
                                 onClick={() => handleToggleStatus(client.id)}
                                 className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl transition-all font-semibold ${client.status === 'Active'
-                                        ? 'bg-orange-50 text-orange-600 hover:bg-orange-100 border border-orange-200'
-                                        : 'bg-green-50 text-green-600 hover:bg-green-100 border border-green-200'
+                                    ? 'bg-orange-50 text-orange-600 hover:bg-orange-100 border border-orange-200'
+                                    : 'bg-green-50 text-green-600 hover:bg-green-100 border border-green-200'
                                     }`}
                             >
                                 <Ban className="w-4 h-4" />
@@ -662,8 +662,8 @@ export default function ClientManagementPage() {
                                             setFormErrors({ ...formErrors, name: '' });
                                         }}
                                         className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.name
-                                                ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
-                                                : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
+                                            ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                                            : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
                                             }`}
                                     />
                                     {formErrors.name && <p className="text-red-600 text-xs mt-1">{formErrors.name}</p>}
@@ -691,8 +691,8 @@ export default function ClientManagementPage() {
                                     }}
                                     rows={2}
                                     className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.address
-                                            ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
-                                            : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
+                                        ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                                        : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
                                         }`}
                                 />
                                 {formErrors.address && <p className="text-red-600 text-xs mt-1">{formErrors.address}</p>}
@@ -709,8 +709,8 @@ export default function ClientManagementPage() {
                                             setFormErrors({ ...formErrors, contactPerson: '' });
                                         }}
                                         className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.contactPerson
-                                                ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
-                                                : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
+                                            ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                                            : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
                                             }`}
                                     />
                                     {formErrors.contactPerson && <p className="text-red-600 text-xs mt-1">{formErrors.contactPerson}</p>}
@@ -725,8 +725,8 @@ export default function ClientManagementPage() {
                                             setFormErrors({ ...formErrors, mobile: '' });
                                         }}
                                         className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.mobile
-                                                ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
-                                                : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
+                                            ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                                            : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
                                             }`}
                                     />
                                     {formErrors.mobile && <p className="text-red-600 text-xs mt-1">{formErrors.mobile}</p>}
@@ -744,8 +744,8 @@ export default function ClientManagementPage() {
                                             setFormErrors({ ...formErrors, email: '' });
                                         }}
                                         className={`w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-4 transition-all ${formErrors.email
-                                                ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
-                                                : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
+                                            ? 'border-red-500 focus:border-red-500 focus:ring-red-100'
+                                            : 'border-gray-200 focus:border-green-500 focus:ring-green-100'
                                             }`}
                                     />
                                     {formErrors.email && <p className="text-red-600 text-xs mt-1">{formErrors.email}</p>}

@@ -114,7 +114,7 @@ export default function RolePermissionsPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl md:text-3xl mb-2">Role Permissions Management</h1>
+                    <h1 className="text-2xl md:text-3xl mb-2 text-gray-900">Role Permissions Management</h1>
                     <p className="text-gray-600">Configure access permissions for each role</p>
                 </div>
                 <button
@@ -128,15 +128,15 @@ export default function RolePermissionsPage() {
 
             {/* Role Selector */}
             <div className="bg-white rounded-lg border-2 border-gray-200 p-4">
-                <label className="block text-sm mb-3 font-medium">Select Role</label>
+                <label className="block text-sm mb-3 font-medium text-gray-700">Select Role</label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2">
                     {roles.map((role) => (
                         <button
                             key={role}
                             onClick={() => setSelectedRole(role)}
                             className={`px-4 py-2 rounded-lg border-2 transition-colors ${selectedRole === role
-                                    ? 'bg-blue-600 text-white border-blue-600'
-                                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                ? 'bg-blue-600 text-white border-blue-600'
+                                : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
                                 }`}
                         >
                             {role}
@@ -148,12 +148,12 @@ export default function RolePermissionsPage() {
             {/* Permissions Table */}
             <div className="bg-white rounded-lg border-2 border-gray-200 overflow-hidden">
                 <div className="p-4 bg-gray-50 border-b-2 border-gray-200">
-                    <h2 className="text-lg font-medium">Permissions for: {selectedRole}</h2>
+                    <h2 className="text-lg font-medium text-gray-900">Permissions for: {selectedRole}</h2>
                 </div>
 
                 <div className="overflow-x-auto">
                     <table className="w-full">
-                        <thead className="bg-gray-50 border-b-2 border-gray-200">
+                        <thead className="bg-gray-50 border-b-2 border-gray-200 custom-input-style">
                             <tr>
                                 <th className="px-4 py-3 text-left text-sm font-medium">Module</th>
                                 <th className="px-4 py-3 text-center text-sm font-medium">View</th>
@@ -164,7 +164,7 @@ export default function RolePermissionsPage() {
                         </thead>
                         <tbody className="divide-y divide-gray-200">
                             {permissions[selectedRole].map((permission, index) => (
-                                <tr key={index} className="hover:bg-gray-50">
+                                <tr key={index} className="hover:bg-gray-50 custom-input-style">
                                     <td className="px-4 py-3 text-sm font-medium">{permission.module}</td>
                                     <td className="px-4 py-3 text-center">
                                         <input
